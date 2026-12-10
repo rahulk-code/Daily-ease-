@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Ease Toolkit — Everyday Resolute Utilities</title>
+  <meta name="description"
+    content="Daily Work Toolkit: Percentage Calculator, Time-Zone Converter, Email Writer, Text Formatter, and Daily Task Checklist in one clean productivity workspace." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E%3Crect width='36' height='36' rx='10' fill='%234F46E5'/%3E%3Cpath d='M11 18.5L15.5 23L25 13' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- Sidebar / Mobile Top Navigation -->
+    <aside class="sidebar" aria-label="Primary navigation">
+      <header class="brand-header">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <path d="M14 17.5l2.5 2.5 4.5-5"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Daily Work Toolkit</h1>
+          <p class="brand-subtitle">Simple tools to make your everyday work easier.</p>
+        </div>
+      </header>
+
+      <nav class="nav-list" role="tablist" aria-label="Productivity utilities">
+        <button type="button" class="nav-item active" role="tab" id="tab-percentage" aria-selected="true"
+          aria-controls="panel-percentage" data-tool="percentage">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="5" x2="5" y2="19"></line>
+              <circle cx="6.5" cy="6.5" r="2.5"></circle>
+              <circle cx="17.5" cy="17.5" r="2.5"></circle>
+            </svg>
+          </span>
+          <span class="nav-label">Percentage Calculator</span>
+        </button>
+
+        <button type="button" class="nav-item" role="tab" id="tab-timezone" aria-selected="false"
+          aria-controls="panel-timezone" data-tool="timezone">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </span>
+          <span class="nav-label">Time-Zone Converter</span>
+        </button>
+
+        <button type="button" class="nav-item" role="tab" id="tab-email" aria-selected="false"
+          aria-controls="panel-email" data-tool="email">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </svg>
+          </span>
+          <span class="nav-label">Email Writer</span>
+        </button>
+
+        <button type="button" class="nav-item" role="tab" id="tab-formatter" aria-selected="false"
+          aria-controls="panel-formatter" data-tool="formatter">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="4 7 4 4 20 4 20 7"></polyline>
+              <line x1="9" y1="20" x2="15" y2="20"></line>
+              <line x1="12" y1="4" x2="12" y2="20"></line>
+            </svg>
+          </span>
+          <span class="nav-label">Text Formatter</span>
+        </button>
+
+        <button type="button" class="nav-item" role="tab" id="tab-checklist" aria-selected="false"
+          aria-controls="panel-checklist" data-tool="checklist">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4"></path>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+          </span>
+          <span class="nav-label">Daily Task Checklist</span>
+          <span class="nav-badge" id="nav-task-badge" aria-label="Pending tasks" hidden>0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-tip">
+          <span class="tip-dot" aria-hidden="true"></span>
+          <span>100% browser-native &amp; private</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace" id="workspace">
+      <div class="workspace-inner">
+
+        <!-- UTILITY 1: PERCENTAGE CALCULATOR -->
+        <section class="tool-panel active" id="panel-percentage" role="tabpanel" aria-labelledby="tab-percentage">
+          <div class="panel-header">
+            <div class="panel-header-text">
+              <span class="eyebrow">Utility 01</span>
+              <h2 class="panel-title">Calculator</h2>
+              <p class="panel-description">Full-featured standard calculator with keyboard support, plus instant
+                percentage calculations.</p>
+            </div>
+            <div class="calc-top-actions">
+              <div class="segmented-control calc-mode-switcher" role="tablist" aria-label="Calculator type">
+                <button type="button" class="segment-btn active" role="tab" aria-selected="true" id="calc-tab-standard"
+                  data-calc-view="standard">
+                  Standard Calculator
+                </button>
+                <button type="button" class="segment-btn" role="tab" aria-selected="false" id="calc-tab-percentage"
+                  data-calc-view="percentage">
+                  Percentage Calculator
+                </button>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="pct-reset-btn"
+                data-tooltip="Clear all inputs in this calculator">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                </svg>
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- STANDARD CALCULATOR VIEW -->
+          <div class="card calc-standard-card" id="calc-view-standard">
+            <div class="std-calc-shell">
+              <div class="std-calc-display" aria-live="polite">
+                <div class="std-calc-history mono-num" id="std-calc-history">&nbsp;</div>
+                <div class="std-calc-main mono-num" id="std-calc-display">0</div>
+                <div class="std-calc-error" id="std-calc-error" role="alert" hidden></div>
+              </div>
+
+              <div class="std-calc-grid" id="std-calc-grid" role="group" aria-label="Calculator keypad">
+                <!-- Row 1: Functions -->
+                <button type="button" class="calc-btn calc-btn-fn" data-calc-action="percent"
+                  title="Percentage (%)">%</button>
+                <button type="button" class="calc-btn calc-btn-fn" data-calc-action="square"
+                  title="Square (x²)">x²</button>
+                <button type="button" class="calc-btn calc-btn-fn" data-calc-action="sqrt"
+                  title="Square Root (√)">√</button>
+                <button type="button" class="calc-btn calc-btn-fn" data-calc-action="reciprocal"
+                  title="Reciprocal (1/x)">1/x</button>
+
+                <!-- Row 2: Clear / Power / Backspace / Divide -->
+                <button type="button" class="calc-btn calc-btn-clear" data-calc-action="clear"
+                  title="Clear (Esc)">C</button>
+                <button type="button" class="calc-btn calc-btn-op" data-calc-op="^" title="Power (xʸ)">xʸ</button>
+                <button type="button" class="calc-btn calc-btn-fn" data-calc-action="backspace" title="Backspace (⌫)"
+                  aria-label="Backspace">⌫</button>
+                <button type="button" class="calc-btn calc-btn-op" data-calc-op="/" title="Divide (÷)">÷</button>
+
+                <!-- Row 3: 7 8 9 × -->
+                <button type="button" class="calc-btn calc-btn-num" data-calc-digit="7">7</button>
+                <button type="button" class="calc-btn calc-btn-num" data-calc-digit="8">8</button>
+                <button type="button" class="calc-btn calc-btn-num" data-calc-digit="9">9</button>
+                <button type="button" class="calc-btn calc-btn-op" data-calc-op="*" title="Multiply (×)">×</button>
+
+                <!-- Row 4: 4 5 6 - -->
+                <button type="button" class="calc-btn calc-btn-num" data-calc-digit="4">4</button>
+                <button type="button" class="calc-btn calc-btn-num" data-calc-digit="5">5</button>
+                <button type="button" class="calc-btn calc-btn-num" data-calc-digit="6">6</button>
+                <button type="button" class="calc-btn calc-btn-op" data-calc-op="-" title="Subtract (-)">−</button>
+
+                <!-- Row 5: 1 2 3 + -->
+                <button type="button" class="calc-btn calc-btn-num" data-calc-digit="1">1</button>
+                <button type="button" class="calc-btn calc-btn-num" data-calc-digit="2">2</button>
+                <button type="button" class="calc-btn calc-btn-num" data-calc-digit="3">3</button>
+                <button type="button" class="calc-btn calc-btn-op" data-calc-op="+" title="Add (+)">+</button>
+
+                <!-- Row 6: +/- 0 . = -->
+                <button type="button" class="calc-btn calc-btn-fn" data-calc-action="negate"
+                  title="Toggle Sign (+/-)">+/−</button>
+                <button type="button" class="calc-btn calc-btn-num" data-calc-digit="0">0</button>
+                <button type="button" class="calc-btn calc-btn-num" data-calc-action="decimal"
+                  title="Decimal (.)">.</button>
+                <button type="button" class="calc-btn calc-btn-equals" data-calc-action="equals"
+                  title="Equals (Enter)">=</button>
+              </div>
+              <p class="std-calc-kbd-hint">Keyboard supported: <code>0-9</code>, <code>+ - * / ^ %</code>,
+                <code>Enter</code>, <code>Backspace</code>, <code>Esc</code>
+              </p>
+            </div>
+          </div>
+
+          <!-- PERCENTAGE CALCULATOR VIEW -->
+          <div class="card" id="calc-view-percentage" hidden>
+            <!-- Mode Switcher -->
+            <div class="segmented-control" role="tablist" aria-label="Percentage calculation modes">
+              <button type="button" class="segment-btn active" role="tab" aria-selected="true"
+                data-pct-mode="percentOf">
+                X% of a Number
+              </button>
+              <button type="button" class="segment-btn" role="tab" aria-selected="false" data-pct-mode="whatPercent">
+                What % is X of Y
+              </button>
+              <button type="button" class="segment-btn" role="tab" aria-selected="false" data-pct-mode="percentChange">
+                % Increase / Decrease
+              </button>
+            </div>
+
+            <div class="pct-layout">
+              <div class="pct-inputs-area">
+                <!-- Mode 1: X% of Y -->
+                <div class="pct-mode-fields active" id="pct-fields-percentOf">
+                  <p class="helper-hint">Find a specific percentage portion of any number (e.g., 15% of 240).</p>
+                  <div class="input-grid-2">
+                    <div class="field-group">
+                      <label class="field-label" for="pct-of-percent">Percentage (%)</label>
+                      <div class="input-with-adornment">
+                        <input type="number" step="any" id="pct-of-percent" class="input-control mono-num"
+                          placeholder="e.g. 15" autocomplete="off" />
+                        <span class="input-suffix">%</span>
+                      </div>
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="pct-of-value">Of Number</label>
+                      <input type="number" step="any" id="pct-of-value" class="input-control mono-num"
+                        placeholder="e.g. 240" autocomplete="off" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Mode 2: X is what % of Y -->
+                <div class="pct-mode-fields" id="pct-fields-whatPercent" hidden>
+                  <p class="helper-hint">Determine what percentage one value represents of a total (e.g., 45 out of
+                    180).</p>
+                  <div class="input-grid-2">
+                    <div class="field-group">
+                      <label class="field-label" for="pct-what-part">Part Value (X)</label>
+                      <input type="number" step="any" id="pct-what-part" class="input-control mono-num"
+                        placeholder="e.g. 45" autocomplete="off" />
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="pct-what-total">Total Value (Y)</label>
+                      <input type="number" step="any" id="pct-what-total" class="input-control mono-num"
+                        placeholder="e.g. 180" autocomplete="off" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Mode 3: % Change from X to Y -->
+                <div class="pct-mode-fields" id="pct-fields-percentChange" hidden>
+                  <p class="helper-hint">Measure the percentage growth or reduction from an original value to a new
+                    value.</p>
+                  <div class="input-grid-2">
+                    <div class="field-group">
+                      <label class="field-label" for="pct-change-from">Original Value</label>
+                      <input type="number" step="any" id="pct-change-from" class="input-control mono-num"
+                        placeholder="e.g. 120" autocomplete="off" />
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="pct-change-to">New Value</label>
+                      <input type="number" step="any" id="pct-change-to" class="input-control mono-num"
+                        placeholder="e.g. 150" autocomplete="off" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Validation Banner -->
+                <div class="validation-banner" id="pct-validation" role="alert" hidden>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                  </svg>
+                  <span id="pct-validation-text"></span>
+                </div>
+              </div>
+
+              <!-- Highlighted Result Card -->
+              <div class="result-highlight-card" id="pct-result-card" aria-live="polite">
+                <div class="result-card-top">
+                  <span class="result-caption" id="pct-result-label">Calculated Result</span>
+                  <span class="result-badge" id="pct-result-badge" hidden></span>
+                </div>
+                <div class="result-main-value mono-num" id="pct-result-value">—</div>
+                <div class="result-formula" id="pct-result-formula">Enter values to calculate instantly</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- UTILITY 2: TIME-ZONE CONVERTER -->
+        <section class="tool-panel" id="panel-timezone" role="tabpanel" aria-labelledby="tab-timezone" hidden>
+          <div class="panel-header">
+            <div class="panel-header-text">
+              <span class="eyebrow">Utility 02</span>
+              <h2 class="panel-title">Time-Zone Converter</h2>
+              <p class="panel-description">Convert meeting times and campaign schedules across global time zones with
+                automatic Daylight Saving Time handling.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="tz-now-btn"
+              data-tooltip="Set date and time to right now">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              Set to Now
+            </button>
+          </div>
+
+          <div class="tz-converter-grid">
+            <!-- Source Card -->
+            <div class="card tz-card tz-source-card">
+              <div class="tz-card-header">
+                <span class="tz-card-tag">From · Source</span>
+                <span class="tz-dst-pill" id="tz-source-abbr">—</span>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="tz-source-select">Source Time Zone</label>
+                <select id="tz-source-select" class="input-control select-control"></select>
+              </div>
+
+              <div class="input-grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="tz-date-input">Date</label>
+                  <input type="date" id="tz-date-input" class="input-control mono-num" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="tz-time-input">Time</label>
+                  <input type="time" id="tz-time-input" class="input-control mono-num" />
+                </div>
+              </div>
+
+              <div class="tz-meta-row" id="tz-source-meta">
+                <span id="tz-source-full-date">—</span>
+                <span class="tz-offset-chip mono-num" id="tz-source-offset">—</span>
+              </div>
+            </div>
+
+            <!-- Swap Button -->
+            <div class="tz-swap-wrap">
+              <button type="button" class="btn-swap" id="tz-swap-btn" aria-label="Swap source and target time zones"
+                data-tooltip="Swap time zones">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 3L4 7l4 4"></path>
+                  <path d="M4 7h16"></path>
+                  <path d="M16 21l4-4-4-4"></path>
+                  <path d="M20 17H4"></path>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Destination Card -->
+            <div class="card tz-card tz-target-card" aria-live="polite">
+              <div class="tz-card-header">
+                <span class="tz-card-tag tz-card-tag-accent">To · Converted</span>
+                <span class="tz-dst-pill tz-dst-pill-accent" id="tz-target-abbr">—</span>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="tz-target-select">Target Time Zone</label>
+                <select id="tz-target-select" class="input-control select-control"></select>
+              </div>
+
+              <div class="tz-converted-display">
+                <div class="tz-converted-time mono-num" id="tz-converted-time">—</div>
+                <div class="tz-converted-24h mono-num" id="tz-converted-24h"></div>
+                <div class="tz-converted-date" id="tz-converted-date">—</div>
+              </div>
+
+              <div class="tz-badges-row">
+                <span class="info-chip" id="tz-day-diff-chip">Same day</span>
+                <span class="info-chip" id="tz-hour-diff-chip">0h difference</span>
+                <span class="info-chip" id="tz-dst-status-chip">Standard Time</span>
+              </div>
+
+              <div class="tz-card-actions">
+                <span class="tz-offset-chip mono-num" id="tz-target-offset">—</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="tz-copy-btn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>Copy Result</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="validation-banner" id="tz-validation" role="status" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span id="tz-validation-text"></span>
+          </div>
+        </section>
+
+        <!-- UTILITY 3: EMAIL WRITER -->
+        <section class="tool-panel" id="panel-email" role="tabpanel" aria-labelledby="tab-email" hidden>
+          <div class="panel-header">
+            <div class="panel-header-text">
+              <span class="eyebrow">Utility 03</span>
+              <h2 class="panel-title">Email Writer</h2>
+              <p class="panel-description">Draft clear, well-structured work emails using ready-made templates and
+                customizable tone presets.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="email-reset-btn"
+              data-tooltip="Clear all email fields and draft">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+              Clear / Reset
+            </button>
+          </div>
+
+          <div class="email-workspace-grid">
+            <!-- Configuration Column -->
+            <div class="card email-config-card">
+              <h3 class="card-section-title">Compose Details</h3>
+
+              <div class="field-group">
+                <label class="field-label" for="email-template">Template</label>
+                <select id="email-template" class="input-control select-control">
+                  <option value="followup">Professional Follow-up</option>
+                  <option value="taskUpdate">Task Update</option>
+                  <option value="escalation">Issue Escalation</option>
+                  <option value="supportTicket">Support Ticket</option>
+                  <option value="infoRequest">Request for Information</option>
+                  <option value="general">General Professional Email</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">Tone</span>
+                <div class="tone-pills" role="radiogroup" aria-label="Email tone">
+                  <button type="button" class="tone-pill active" role="radio" aria-checked="true"
+                    data-tone="professional">Professional</button>
+                  <button type="button" class="tone-pill" role="radio" aria-checked="false"
+                    data-tone="polite">Polite</button>
+                  <button type="button" class="tone-pill" role="radio" aria-checked="false"
+                    data-tone="friendly">Friendly</button>
+                  <button type="button" class="tone-pill" role="radio" aria-checked="false" data-tone="crisp">Short
+                    &amp; Crisp</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="email-recipient">Recipient</label>
+                <input type="text" id="email-recipient" class="input-control"
+                  placeholder="e.g. Sarah Chen or Product Team" autocomplete="off" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="email-subject">Subject</label>
+                <input type="text" id="email-subject" class="input-control"
+                  placeholder="e.g. Follow-up on Q4 launch timeline" autocomplete="off" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="email-points">Key Points or Message Details</label>
+                <textarea id="email-points" class="input-control textarea-control" rows="5"
+                  placeholder="Enter key points (one per line or a short summary)&#10;e.g. Confirmed design review for Thursday&#10;Need sign-off on staging links by Friday"></textarea>
+              </div>
+
+              <div class="email-config-actions">
+                <button type="button" class="btn btn-primary btn-full" id="email-generate-btn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                  </svg>
+                  Generate Draft
+                </button>
+              </div>
+            </div>
+
+            <!-- Editor / Preview Column -->
+            <div class="card email-editor-card">
+              <div class="email-editor-header">
+                <div>
+                  <h3 class="card-section-title">Editable Email Draft</h3>
+                  <span class="draft-sync-note" id="email-sync-status">Template draft ready — feel free to edit
+                    directly</span>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="email-copy-btn">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>Copy Email</span>
+                </button>
+              </div>
+
+              <div class="email-subject-preview">
+                <label class="subject-prefix" for="email-draft-subject">Subject:</label>
+                <input type="text" id="email-draft-subject" class="draft-subject-input"
+                  aria-label="Draft subject line" />
+              </div>
+
+              <div class="email-body-wrap">
+                <label class="sr-only" for="email-draft-body">Editable email body</label>
+                <textarea id="email-draft-body" class="email-draft-textarea" rows="14" spellcheck="true"></textarea>
+              </div>
+
+              <div class="email-editor-footer">
+                <span class="count-pill mono-num" id="email-word-count">0 words · 0 chars</span>
+                <span class="copy-feedback" id="email-copy-feedback" role="status" aria-live="polite" hidden>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  Copied to clipboard
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- UTILITY 4: TEXT FORMATTER -->
+        <section class="tool-panel" id="panel-formatter" role="tabpanel" aria-labelledby="tab-formatter" hidden>
+          <div class="panel-header">
+            <div class="panel-header-text">
+              <span class="eyebrow">Utility 04</span>
+              <h2 class="panel-title">Text Formatter</h2>
+              <p class="panel-description">Clean, normalize, and convert text casing or whitespace in one click with
+                live character and word counts.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="fmt-clear-btn"
+              data-tooltip="Clear original and formatted text">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              Clear Text
+            </button>
+          </div>
+
+          <div class="card formatter-toolbar-card">
+            <div class="formatter-actions-label">Formatting Actions</div>
+            <div class="formatter-actions-grid" role="group" aria-label="Text formatting operations">
+              <button type="button" class="btn-format" data-fmt="upper">UPPERCASE</button>
+              <button type="button" class="btn-format" data-fmt="lower">lowercase</button>
+              <button type="button" class="btn-format" data-fmt="title">Title Case</button>
+              <button type="button" class="btn-format" data-fmt="spaces"
+                data-tooltip="Collapse multiple spaces and trim line edges">Remove Extra Spaces</button>
+              <button type="button" class="btn-format" data-fmt="duplicates"
+                data-tooltip="Keep first occurrence of each line">Remove Duplicate Lines</button>
+              <button type="button" class="btn-format" data-fmt="blanks"
+                data-tooltip="Strip empty and whitespace-only lines">Remove Blank Lines</button>
+            </div>
+          </div>
+
+          <div class="formatter-panes-grid">
+            <!-- Original Text Pane -->
+            <div class="card formatter-pane">
+              <div class="pane-header">
+                <div class="pane-title-group">
+                  <span class="pane-dot pane-dot-source" aria-hidden="true"></span>
+                  <label class="pane-title" for="fmt-input">Original Text</label>
+                </div>
+                <span class="count-pill mono-num" id="fmt-input-counts">0 chars · 0 words</span>
+              </div>
+              <textarea id="fmt-input" class="formatter-textarea" rows="12"
+                placeholder="Paste or type your raw text here, then choose a formatting action above..."></textarea>
+            </div>
+
+            <!-- Formatted Output Pane -->
+            <div class="card formatter-pane formatter-pane-output">
+              <div class="pane-header">
+                <div class="pane-title-group">
+                  <span class="pane-dot pane-dot-output" aria-hidden="true"></span>
+                  <label class="pane-title" for="fmt-output">Formatted Output</label>
+                  <span class="applied-action-badge" id="fmt-applied-badge" hidden></span>
+                </div>
+                <span class="count-pill mono-num" id="fmt-output-counts">0 chars · 0 words</span>
+              </div>
+              <textarea id="fmt-output" class="formatter-textarea formatter-textarea-output" rows="12" readonly
+                placeholder="Your formatted text will appear here..."></textarea>
+              <div class="pane-footer">
+                <button type="button" class="btn btn-ghost btn-sm" id="fmt-reset-output-btn" hidden
+                  data-tooltip="Revert output to original input">
+                  Reset to Original
+                </button>
+                <div class="pane-footer-right">
+                  <span class="copy-feedback" id="fmt-copy-feedback" role="status" aria-live="polite" hidden>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    Copied!
+                  </span>
+                  <button type="button" class="btn btn-primary btn-sm" id="fmt-copy-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span>Copy Formatted Text</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- UTILITY 5: DAILY TASK CHECKLIST -->
+        <section class="tool-panel" id="panel-checklist" role="tabpanel" aria-labelledby="tab-checklist" hidden>
+          <div class="panel-header">
+            <div class="panel-header-text">
+              <span class="eyebrow">Utility 05</span>
+              <h2 class="panel-title">Weekly Campaign &amp; Quality Checklist</h2>
+              <p class="panel-description">Track Monday–Saturday campaign operations and quality checks with automatic
+                Monday resets.</p>
+            </div>
+            <div class="checklist-header-meta">
+              <div class="segmented-control checklist-view-switcher" role="tablist" aria-label="Checklist sections">
+                <button type="button" class="segment-btn active" role="tab" aria-selected="true"
+                  id="checklist-tab-tasks" data-checklist-view="tasks">
+                  Weekly Tasks
+                  <span class="tab-count-pill mono-num" id="checklist-count-tasks">0</span>
+                </button>
+                <button type="button" class="segment-btn" role="tab" aria-selected="false" id="checklist-tab-qc"
+                  data-checklist-view="qualityChecks">
+                  Quality Checks
+                  <span class="tab-count-pill mono-num" id="checklist-count-qc">0</span>
+                </button>
+              </div>
+              <span class="week-badge" id="checklist-week-badge" title="Current tracking week (Monday–Saturday)">Week of
+                —</span>
+            </div>
+          </div>
+
+          <!-- Stats + Progress Card -->
+          <div class="card checklist-summary-card">
+            <div class="task-stats-row">
+              <div class="stat-box">
+                <span class="stat-label" id="task-total-label">Total Tasks</span>
+                <span class="stat-value mono-num" id="task-total-count">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label" id="task-completed-label">Completed Tasks</span>
+                <span class="stat-value stat-value-teal mono-num" id="task-completed-count">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label" id="task-pending-label">Pending Tasks</span>
+                <span class="stat-value stat-value-indigo mono-num" id="task-pending-count">0</span>
+              </div>
+              <div class="stat-box stat-box-progress">
+                <div class="progress-header">
+                  <span class="stat-label" id="task-progress-label">Overall Weekly Completion</span>
+                  <span class="progress-percent mono-num" id="task-progress-percent">0%</span>
+                </div>
+                <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+                  id="task-progress-bar-wrap">
+                  <div class="progress-fill" id="task-progress-fill" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Add / Manage Task Card + Spreadsheet Table -->
+          <div class="card checklist-main-card">
+            <form class="weekly-task-form" id="task-add-form" novalidate>
+              <div class="weekly-form-grid">
+                <div class="field-group weekly-form-task">
+                  <label class="field-label" for="task-input" id="task-input-label">Task Name</label>
+                  <input type="text" id="task-input" class="input-control" placeholder="e.g. Check email campaigns"
+                    maxlength="200" autocomplete="off" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" id="task-category-label">Category</label>
+                  <div class="category-select-wrap">
+                    <div class="premium-dropdown-mount" id="task-category-dropdown"></div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="task-add-category-btn"
+                      title="Add custom category">+ Custom</button>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" id="task-priority-label">Priority</label>
+                  <div class="premium-dropdown-mount" id="task-priority-dropdown"></div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" id="task-frequency-label">Frequency</label>
+                  <div class="premium-dropdown-mount" id="task-frequency-dropdown"></div>
+                </div>
+                <div class="weekly-form-submit">
+                  <button type="submit" class="btn btn-primary task-add-btn" id="task-submit-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="12" y1="5" x2="12" y2="19"></line>
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span id="task-submit-btn-text">Add Task</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <!-- Custom Category Inline Bar -->
+            <div class="custom-category-bar" id="custom-category-bar" hidden>
+              <input type="text" id="custom-category-input" class="input-control"
+                placeholder="Enter new category name..." maxlength="40" autocomplete="off" />
+              <button type="button" class="btn btn-primary btn-sm" id="save-custom-category-btn">Save Category</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="cancel-custom-category-btn">Cancel</button>
+            </div>
+
+            <!-- Contextual Shortcut to Dedicated Quality Checks -->
+            <div class="qc-shortcut-banner" id="qc-shortcut-banner" hidden>
+              <span>Looking for the pre-send &amp; technical Quality Check tracker?</span>
+              <button type="button" class="btn btn-secondary btn-xs" id="qc-shortcut-btn">Open Quality Checks
+                &rarr;</button>
+            </div>
+
+            <div class="validation-banner" id="task-validation" role="alert" hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span id="task-validation-text"></span>
+            </div>
+
+            <!-- Spreadsheet-style Weekly Checklist Table -->
+            <div class="weekly-table-wrap" id="weekly-table-wrap">
+              <table class="weekly-table" aria-label="Weekly Monday to Saturday checklist">
+                <thead>
+                  <tr>
+                    <th class="col-num">#</th>
+                    <th class="col-task" id="table-col-item-header">Task</th>
+                    <th class="col-category">Category</th>
+                    <th class="col-priority">Priority</th>
+                    <th class="col-frequency">Frequency</th>
+                    <th class="col-day">Mon</th>
+                    <th class="col-day">Tue</th>
+                    <th class="col-day">Wed</th>
+                    <th class="col-day">Thu</th>
+                    <th class="col-day">Fri</th>
+                    <th class="col-day">Sat</th>
+                    <th class="col-pct">Weekly %</th>
+                    <th class="col-actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="weekly-task-tbody"></tbody>
+              </table>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="task-empty-state" hidden>
+              <div class="empty-state-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 11l3 3L22 4"></path>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                </svg>
+              </div>
+              <h3 class="empty-state-title" id="empty-state-title">No tasks yet</h3>
+              <p class="empty-state-desc" id="empty-state-desc">Add your first campaign or operational task above to
+                start tracking your weekly progress.</p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Global Toast Notification -->
+  <div class="toast" id="app-toast" role="status" aria-live="polite" hidden>
+    <span class="toast-icon" aria-hidden="true">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+        stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    </span>
+    <span id="app-toast-text"></span>
+  </div>
+
+  <script defer src="js/utils.js"></script>
+  <script defer src="js/percentage.js"></script>
+  <script defer src="js/timezone.js"></script>
+  <script defer src="js/email.js"></script>
+  <script defer src="js/formatter.js"></script>
+  <script defer src="js/checklist.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+
+</html>
