@@ -636,6 +636,130 @@
     });
   }
 
+  function getDefaultEodDay(date) {
+    var d = date instanceof Date ? date : new Date();
+    var idx = d.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
+    if (idx === 0) return 'Sat';
+    return DAYS[idx - 1] || 'Mon';
+  }
+
+  function formatSectionEodLines(title, items, day) {
+    var list = Array.isArray(items) ? items : [];
+    var doneItems = [];
+    var pendingItems = [];
+    var naItems = [];
+
+    list.forEach(function (item) {
+      var st = (item.statuses && item.statuses[day]) || 'Not Done';
+      if (st === 'Done') doneItems.push(item);
+      else if (st === 'N/A') naItems.push(item);
+      else pendingItems.push(item);
+    });
+
+    var applicable = doneItems.length + pendingItems.length;
+    var pct = applicable === 0 ? 0 : Math.round((doneItems.length / applicable) * 100);
+    var lines = [];
+    lines.push(title + ' (' + doneItems.length + '/' + applicable + ' done · ' + pct + '%)');
+
+    if (doneItems.length > 0) {
+      lines.push('  Completed:');
+      doneItems.forEach(function (it) {
+        lines.push('    [x] ' + it.name + ' (' + it.category + ' · ' + it.priority + ')');
+      });
+    }
+    if (pendingItems.length > 0) {
+      lines.push('  Pending:');
+      pendingItems.forEach(function (it) {
+        lines.push('    [ ] ' + it.name + ' (' + it.category + ' · ' + it.priority + ')');
+      });
+    }
+    if (naItems.length > 0) {
+      lines.push('  N/A: ' + naItems.map(function (it) { return it.name; }).join(', '));
+    }
+    if (list.length === 0) {
+      lines.push('  No items tracked.');
+    }
+    return lines;
+  }
+
+  function generateEodSummaryText(state, day, date) {
+    var targetDay = DAYS.indexOf(day) !== -1 ? day : getDefaultEodDay(date);
+    var d = date instanceof Date ? date : new Date();
+    var dateLabel = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    var taskSummary = computeChecklistSummary(state.tasks);
+    var qcSummary = computeChecklistSummary(state.qualityChecks);
+
+    var lines = [];
+    lines.push('EOD Operations Summary — ' + targetDay + ' (' + formatWeekLabel(state.weekId) + ')');
+    lines.push('Generated: ' + dateLabel);
+    lines.push('Weekly Progress: Tasks ' + taskSummary.overallPercent + '% | Quality Checks ' + qcSummary.overallPercent + '%');
+    lines.push('');
+    lines = lines.concat(formatSectionEodLines('Campaign & Daily Tasks', state.tasks, targetDay));
+    lines.push('');
+    lines = lines.concat(formatSectionEodLines('Quality Checks', state.qualityChecks, targetDay));
+    return lines.join('\n');
+  }
+
+  function csvEscape(val) {
+    var str = String(val === null || val === undefined ? '' : val);
+    if (/[",\r\n]/.test(str)) {
+      return '"' + str.replace(/"/g, '""') + '"';
+    }
+    return str;
+  }
+
+  function generateChecklistCsv(state) {
+    var headers = ['Section', '#', 'Task / Quality Check', 'Category', 'Priority', 'Frequency', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Weekly %'];
+    var rows = [headers.map(csvEscape).join(',')];
+
+    function appendSection(label, items) {
+      (items || []).forEach(function (item, idx) {
+        var row = [
+          label,
+          idx + 1,
+          item.name,
+          item.category,
+          item.priority,
+          item.frequency,
+          (item.statuses && item.statuses.Mon) || 'Not Done',
+          (item.statuses && item.statuses.Tue) || 'Not Done',
+          (item.statuses && item.statuses.Wed) || 'Not Done',
+          (item.statuses && item.statuses.Thu) || 'Not Done',
+          (item.statuses && item.statuses.Fri) || 'Not Done',
+          (item.statuses && item.statuses.Sat) || 'Not Done',
+          computeTaskWeeklyPercent(item) + '%'
+        ];
+        rows.push(row.map(csvEscape).join(','));
+      });
+    }
+
+    appendSection('Weekly Task', state.tasks);
+    appendSection('Quality Check', state.qualityChecks);
+
+    var taskSummary = computeChecklistSummary(state.tasks);
+    var qcSummary = computeChecklistSummary(state.qualityChecks);
+    rows.push('');
+    rows.push(['Summary', '', 'Weekly Tasks Overall', '', '', '', '', '', '', '', '', '', taskSummary.overallPercent + '%'].map(csvEscape).join(','));
+    rows.push(['Summary', '', 'Quality Checks Overall', '', '', '', '', '', '', '', '', '', qcSummary.overallPercent + '%'].map(csvEscape).join(','));
+
+    return '\uFEFF' + rows.join('\r\n');
+  }
+
+  function triggerCsvDownload(csvContent, filename) {
+    if (typeof document === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined') return false;
+    var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', filename);
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    return true;
+  }
+
   function initTaskChecklist() {
     if (typeof document === 'undefined') return;
 
@@ -682,11 +806,20 @@
     var validationEl = document.getElementById('task-validation');
     var validationTextEl = document.getElementById('task-validation-text');
 
+    var eodCopyBtn = document.getElementById('eod-copy-btn');
+    var eodPreviewToggleBtn = document.getElementById('eod-preview-toggle-btn');
+    var eodPreviewCard = document.getElementById('eod-preview-card');
+    var eodDayPillsWrap = document.getElementById('eod-day-pills');
+    var eodPreviewText = document.getElementById('eod-preview-text');
+    var eodPreviewCopyBtn = document.getElementById('eod-preview-copy-btn');
+    var exportCsvBtn = document.getElementById('export-csv-btn');
+
     if (!formEl || !tbodyEl || !catMount || !priMount || !freqMount) return;
 
     var state = loadState(new Date());
     var activeView = 'tasks'; // 'tasks' | 'qualityChecks'
     var editingTaskId = null;
+    var selectedEodDay = getDefaultEodDay(new Date());
 
     var categoryDropdown = createPremiumDropdown({
       variant: 'form',
@@ -784,8 +917,32 @@
       }
     }
 
+    function renderEodPreview() {
+      if (eodDayPillsWrap) {
+        var dayBtns = eodDayPillsWrap.querySelectorAll('[data-eod-day]');
+        dayBtns.forEach(function (btn) {
+          var d = btn.getAttribute('data-eod-day');
+          btn.classList.toggle('active', d === selectedEodDay);
+          btn.classList.toggle('is-today', d === getDefaultEodDay(new Date()));
+        });
+      }
+      if (eodPreviewText) {
+        eodPreviewText.value = generateEodSummaryText(state, selectedEodDay, new Date());
+      }
+    }
+
+    function highlightTodayHeader() {
+      var todayCol = getDefaultEodDay(new Date());
+      var ths = document.querySelectorAll('.weekly-table th[data-day-col]');
+      ths.forEach(function (th) {
+        th.classList.toggle('is-today-col', th.getAttribute('data-day-col') === todayCol);
+      });
+    }
+
     function render() {
       closeActiveMenu(false);
+      var todayCol = getDefaultEodDay(new Date());
+      highlightTodayHeader();
 
       if (weekBadgeEl) {
         weekBadgeEl.textContent = formatWeekLabel(state.weekId);
@@ -871,7 +1028,7 @@
 
           DAYS.forEach(function (day) {
             var tdDay = document.createElement('td');
-            tdDay.className = 'col-day-cell';
+            tdDay.className = 'col-day-cell' + (day === todayCol ? ' is-today-col' : '');
             var span = document.createElement('span');
             span.className = 'status-pill-readonly ' + statusClass(task.statuses[day]);
             span.textContent = task.statuses[day];
@@ -954,7 +1111,7 @@
 
           DAYS.forEach(function (day) {
             var tdDay = document.createElement('td');
-            tdDay.className = 'col-day-cell';
+            tdDay.className = 'col-day-cell' + (day === todayCol ? ' is-today-col' : '');
             var currentStatus = task.statuses[day] || 'Not Done';
 
             var statusDD = createPremiumDropdown({
@@ -1020,6 +1177,8 @@
 
         tbodyEl.appendChild(tr);
       });
+
+      renderEodPreview();
     }
 
     function switchView(nextView) {
@@ -1114,6 +1273,56 @@
       });
     }
 
+    function copyCurrentEod() {
+      var summary = generateEodSummaryText(state, selectedEodDay, new Date());
+      if (root.DailyToolkit && root.DailyToolkit.Utils) {
+        root.DailyToolkit.Utils.copyToClipboard(summary).then(function (ok) {
+          if (ok) {
+            root.DailyToolkit.Utils.showToast('EOD summary (' + selectedEodDay + ') copied');
+          }
+        });
+      }
+    }
+
+    if (eodCopyBtn) {
+      eodCopyBtn.addEventListener('click', copyCurrentEod);
+    }
+
+    if (eodPreviewCopyBtn) {
+      eodPreviewCopyBtn.addEventListener('click', copyCurrentEod);
+    }
+
+    if (eodPreviewToggleBtn && eodPreviewCard) {
+      eodPreviewToggleBtn.addEventListener('click', function () {
+        var nextHidden = !eodPreviewCard.hidden;
+        eodPreviewCard.hidden = nextHidden;
+        eodPreviewToggleBtn.setAttribute('aria-expanded', nextHidden ? 'false' : 'true');
+        eodPreviewToggleBtn.textContent = nextHidden ? 'Preview EOD' : 'Hide EOD Preview';
+        if (!nextHidden) renderEodPreview();
+      });
+    }
+
+    if (eodDayPillsWrap) {
+      eodDayPillsWrap.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('[data-eod-day]') : null;
+        if (!btn) return;
+        selectedEodDay = btn.getAttribute('data-eod-day');
+        renderEodPreview();
+      });
+    }
+
+    if (exportCsvBtn) {
+      exportCsvBtn.addEventListener('click', function () {
+        var csv = generateChecklistCsv(state);
+        var filename = 'daily-ease-weekly-report-' + state.weekId + '.csv';
+        if (triggerCsvDownload(csv, filename)) {
+          if (root.DailyToolkit && root.DailyToolkit.Utils) {
+            root.DailyToolkit.Utils.showToast('CSV report exported (' + filename + ')');
+          }
+        }
+      });
+    }
+
     syncFormControlsForView();
     render();
   }
@@ -1128,6 +1337,9 @@
     checkAndResetWeek: checkAndResetWeek,
     computeTaskWeeklyPercent: computeTaskWeeklyPercent,
     computeChecklistSummary: computeChecklistSummary,
+    getDefaultEodDay: getDefaultEodDay,
+    generateEodSummaryText: generateEodSummaryText,
+    generateChecklistCsv: generateChecklistCsv,
     createTask: createTask,
     loadState: loadState,
     createPremiumDropdown: createPremiumDropdown,

@@ -12,9 +12,9 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261210" />
   <link rel="icon" type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E%3Crect width='36' height='36' rx='10' fill='%234F46E5'/%3E%3Cpath d='M11 18.5L15.5 23L25 13' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E%3Crect width='36' height='36' rx='10' fill='%23B4532A'/%3E%3Cpath d='M11 18.5L15.5 23L25 13' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 </head>
 
 <body>
@@ -113,6 +113,17 @@
     <!-- Main Workspace -->
     <main class="workspace" id="workspace">
       <div class="workspace-inner">
+
+        <!-- Warm Workspace Live Strip -->
+        <div class="workspace-live-bar" id="workspace-live-bar">
+          <div class="live-bar-left">
+            <span class="live-status-dot" aria-hidden="true"></span>
+            <span class="live-greeting" id="live-greeting">Campaign Operations Workspace</span>
+          </div>
+          <div class="live-bar-right">
+            <span class="live-clock-pill mono-num" id="live-clock-pill">—</span>
+          </div>
+        </div>
 
         <!-- UTILITY 1: PERCENTAGE CALCULATOR -->
         <section class="tool-panel active" id="panel-percentage" role="tabpanel" aria-labelledby="tab-percentage">
@@ -417,6 +428,44 @@
             </svg>
             <span id="tz-validation-text"></span>
           </div>
+
+          <!-- Multi-Zone Send Window Setup -->
+          <div class="card tz-send-window-card" id="tz-send-window-card">
+            <div class="tz-window-header">
+              <div>
+                <h3 class="card-section-title">Multi-Zone Send Window Board</h3>
+                <p class="tz-window-subtitle">Compare your scheduled campaign send time across pinned delivery regions simultaneously.</p>
+              </div>
+              <div class="tz-window-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="tz-window-copy-btn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  Copy All Send Times
+                </button>
+              </div>
+            </div>
+
+            <div class="tz-window-toolbar">
+              <div class="tz-preset-group" role="group" aria-label="Quick send window presets">
+                <span class="tz-toolbar-label">Quick Windows:</span>
+                <button type="button" class="tz-preset-pill" data-preset-tz="America/New_York" data-preset-time="09:00">9:00 AM ET</button>
+                <button type="button" class="tz-preset-pill" data-preset-tz="America/New_York" data-preset-time="11:00">11:00 AM ET</button>
+                <button type="button" class="tz-preset-pill" data-preset-tz="America/New_York" data-preset-time="14:00">2:00 PM ET</button>
+                <button type="button" class="tz-preset-pill" data-preset-tz="Asia/Kolkata" data-preset-time="18:00">6:00 PM IST</button>
+              </div>
+
+              <div class="tz-pin-controls">
+                <label class="sr-only" for="tz-window-add-select">Pin a time zone</label>
+                <select id="tz-window-add-select" class="input-control select-control tz-pin-select"></select>
+                <button type="button" class="btn btn-secondary btn-sm" id="tz-window-add-btn">+ Pin Zone</button>
+              </div>
+            </div>
+
+            <div class="tz-window-grid" id="tz-window-grid" aria-live="polite"></div>
+          </div>
         </section>
 
         <!-- UTILITY 3: EMAIL WRITER -->
@@ -655,6 +704,31 @@
               </div>
               <span class="week-badge" id="checklist-week-badge" title="Current tracking week (Monday–Saturday)">Week of
                 —</span>
+              <div class="checklist-export-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="eod-copy-btn"
+                  data-tooltip="Copy today's EOD handover summary">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  Copy EOD Summary
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="eod-preview-toggle-btn"
+                  aria-expanded="false" aria-controls="eod-preview-card">
+                  Preview EOD
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="export-csv-btn"
+                  data-tooltip="Download full weekly Mon–Sat CSV report">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  Export CSV
+                </button>
+              </div>
             </div>
           </div>
 
@@ -684,6 +758,29 @@
                 </div>
               </div>
             </div>
+          </div>
+
+          <!-- Collapsible EOD Summary Preview Card -->
+          <div class="card eod-preview-card" id="eod-preview-card" hidden>
+            <div class="eod-preview-header">
+              <div>
+                <h3 class="card-section-title">End-of-Day Handover Summary</h3>
+                <p class="eod-preview-subtitle">Ready to paste into Slack, Teams, or Email. Covers both Weekly Tasks and Quality Checks.</p>
+              </div>
+              <div class="eod-preview-controls">
+                <div class="eod-day-pills" id="eod-day-pills" role="group" aria-label="Select day for EOD summary">
+                  <button type="button" class="eod-day-pill" data-eod-day="Mon">Mon</button>
+                  <button type="button" class="eod-day-pill" data-eod-day="Tue">Tue</button>
+                  <button type="button" class="eod-day-pill" data-eod-day="Wed">Wed</button>
+                  <button type="button" class="eod-day-pill" data-eod-day="Thu">Thu</button>
+                  <button type="button" class="eod-day-pill" data-eod-day="Fri">Fri</button>
+                  <button type="button" class="eod-day-pill" data-eod-day="Sat">Sat</button>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="eod-preview-copy-btn">Copy Summary</button>
+              </div>
+            </div>
+            <label class="sr-only" for="eod-preview-text">Formatted EOD handover summary</label>
+            <textarea id="eod-preview-text" class="input-control eod-preview-textarea mono-num" rows="10" readonly></textarea>
           </div>
 
           <!-- Add / Manage Task Card + Spreadsheet Table -->
@@ -759,12 +856,12 @@
                     <th class="col-category">Category</th>
                     <th class="col-priority">Priority</th>
                     <th class="col-frequency">Frequency</th>
-                    <th class="col-day">Mon</th>
-                    <th class="col-day">Tue</th>
-                    <th class="col-day">Wed</th>
-                    <th class="col-day">Thu</th>
-                    <th class="col-day">Fri</th>
-                    <th class="col-day">Sat</th>
+                    <th class="col-day" data-day-col="Mon">Mon</th>
+                    <th class="col-day" data-day-col="Tue">Tue</th>
+                    <th class="col-day" data-day-col="Wed">Wed</th>
+                    <th class="col-day" data-day-col="Thu">Thu</th>
+                    <th class="col-day" data-day-col="Fri">Fri</th>
+                    <th class="col-day" data-day-col="Sat">Sat</th>
                     <th class="col-pct">Weekly %</th>
                     <th class="col-actions">Actions</th>
                   </tr>
@@ -804,13 +901,13 @@
     <span id="app-toast-text"></span>
   </div>
 
-  <script defer src="js/utils.js"></script>
-  <script defer src="js/percentage.js"></script>
-  <script defer src="js/timezone.js"></script>
-  <script defer src="js/email.js"></script>
-  <script defer src="js/formatter.js"></script>
-  <script defer src="js/checklist.js"></script>
-  <script defer src="js/app.js"></script>
+  <script defer src="js/utils.js?v=20261210"></script>
+  <script defer src="js/percentage.js?v=20261210"></script>
+  <script defer src="js/timezone.js?v=20261210"></script>
+  <script defer src="js/email.js?v=20261210"></script>
+  <script defer src="js/formatter.js?v=20261210"></script>
+  <script defer src="js/checklist.js?v=20261210"></script>
+  <script defer src="js/app.js?v=20261210"></script>
 </body>
 
 </html>

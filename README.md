@@ -16,9 +16,11 @@ A lightweight, 100% browser-native productivity workspace built with vanilla HTM
   - **What % is X of Y** (e.g., 45 out of 180)
   - **% Increase / Decrease** between original and new values with change badges
 
-### 2. Time-Zone Converter
+### 2. Time-Zone Converter & Multi-Zone Send Window Board
 - Instant conversion across major global time zones (`IST`, `ET`, `CT`, `PT`, `GMT`, `UTC`, `MT`, `UK`, `CET`, `SGT`, `JST`, `AET`).
 - Automatic Daylight Saving Time (DST) handling via `Intl.DateTimeFormat`.
+- **Multi-Zone Send Window Board**: Compare scheduled campaign send times across multiple pinned delivery regions simultaneously (`IST`, `EST`, `CST`, `PST`, plus custom pinned zones saved in `localStorage`).
+- **Quick Send Windows & Suitability Indicators**: One-click send window presets (`9:00 AM ET`, `11:00 AM ET`, `2:00 PM ET`, `6:00 PM IST`), `Business Window` / `Shoulder Window` / `Off-Hours` indicators, and **Copy All Send Times**.
 - One-click **Set to Now**, **Swap** source/target zones, day/hour difference badges, and **Copy Result**.
 
 ### 3. Email Writer
@@ -39,7 +41,9 @@ A lightweight, 100% browser-native productivity workspace built with vanilla HTM
   - Color-coded **Priorities** (`High`, `Medium`, `Low`), **Frequencies** (`Daily`, `Weekly`, `Mon/Wed/Fri`, `Tue/Thu`, `Before sending`, `As Needed`), and custom **Categories**.
   - Custom elevated dropdown UI across all category, priority, frequency, and daily status controls.
   - Per-row `Weekly %` (`Done ÷ applicable days`, excluding `N/A`) and live summary cards (`Total`, `Completed`, `Pending`, `Overall Weekly Completion %`).
-  - **Automatic Monday Weekly Reset**: Persists data in `localStorage` (`dailyWorkToolkit.weeklyChecklist.v2`) and automatically resets all `Mon`–`Sat` statuses to `Not Done` every Monday while preserving all task/check details and custom categories.
+  - **One-Click EOD Status Summary & Preview**: Instant **Copy EOD Summary** for Slack, Teams, or Email covering both Weekly Tasks and Quality Checks, with an expandable preview and day switcher (`Mon`–`Sat`).
+  - **CSV Report Export**: One-click Excel-friendly UTF-8 CSV download (`Export CSV`) containing all Mon–Sat task and quality check rows plus weekly completion summary totals.
+  - **Today Column Highlight & Automatic Monday Weekly Reset**: Highlights today's weekday column, persists data in `localStorage` (`dailyWorkToolkit.weeklyChecklist.v2`), and automatically resets all `Mon`–`Sat` statuses to `Not Done` every Monday while preserving all task/check details and custom categories.
 
 ---
 

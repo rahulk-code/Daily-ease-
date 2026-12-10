@@ -230,6 +230,103 @@
     };
   }
 
+  var SEND_WINDOW_STORAGE_KEY = 'dailyWorkToolkit.sendWindowZones.v1';
+  var DEFAULT_PINNED_ZONES = ['Asia/Kolkata', 'America/New_York', 'America/Chicago', 'America/Los_Angeles'];
+
+  function classifySendWindow(hour24) {
+    if (hour24 >= 9 && hour24 < 18) {
+      return { label: 'Business Window', tone: 'business' };
+    }
+    if ((hour24 >= 7 && hour24 < 9) || (hour24 >= 18 && hour24 < 21)) {
+      return { label: 'Shoulder Window', tone: 'shoulder' };
+    }
+    return { label: 'Off-Hours', tone: 'off' };
+  }
+
+  function loadPinnedZones() {
+    try {
+      if (typeof localStorage === 'undefined') return DEFAULT_PINNED_ZONES.slice();
+      var raw = localStorage.getItem(SEND_WINDOW_STORAGE_KEY);
+      if (!raw) return DEFAULT_PINNED_ZONES.slice();
+      var parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed) || parsed.length === 0) return DEFAULT_PINNED_ZONES.slice();
+      var valid = parsed.filter(function (id) {
+        return TIME_ZONES.some(function (z) { return z.id === id; });
+      });
+      return valid.length > 0 ? valid : DEFAULT_PINNED_ZONES.slice();
+    } catch (e) {
+      return DEFAULT_PINNED_ZONES.slice();
+    }
+  }
+
+  function savePinnedZones(zones) {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(SEND_WINDOW_STORAGE_KEY, JSON.stringify(zones));
+      }
+    } catch (e) {
+      // Ignore storage errors
+    }
+  }
+
+  function buildSendWindowCardsData(instant, pinnedZoneIds, sourceTz) {
+    if (!(instant instanceof Date) || Number.isNaN(instant.getTime())) return [];
+    var sourceParts = getPartsInZone(instant, sourceTz || 'Asia/Kolkata');
+    var sourceDayUtc = Date.UTC(sourceParts.year, sourceParts.month - 1, sourceParts.day);
+
+    return (pinnedZoneIds || []).map(function (zoneId) {
+      var entry = TIME_ZONES.find(function (z) { return z.id === zoneId; });
+      var meta = getZoneMeta(instant, zoneId);
+      var parts = getPartsInZone(instant, zoneId);
+      var targetDayUtc = Date.UTC(parts.year, parts.month - 1, parts.day);
+      var dayDiff = Math.round((targetDayUtc - sourceDayUtc) / 86400000);
+
+      var dayShiftText = 'Same day';
+      if (dayDiff === 1) dayShiftText = '+1 day';
+      else if (dayDiff === -1) dayShiftText = '-1 day';
+      else if (dayDiff > 1) dayShiftText = '+' + dayDiff + ' days';
+      else if (dayDiff < -1) dayShiftText = dayDiff + ' days';
+
+      var time12 = new Intl.DateTimeFormat('en-US', {
+        timeZone: zoneId,
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      }).format(instant);
+
+      var time24 = new Intl.DateTimeFormat('en-US', {
+        timeZone: zoneId,
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23'
+      }).format(instant);
+
+      var shortDate = new Intl.DateTimeFormat('en-US', {
+        timeZone: zoneId,
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric'
+      }).format(instant);
+
+      var win = classifySendWindow(parts.hour);
+      var cleanLabel = entry ? entry.label.replace(/^[^—]+—\s*/, '') : zoneId;
+
+      return {
+        id: zoneId,
+        label: cleanLabel,
+        abbr: meta.abbr,
+        offsetLabel: meta.offsetLabel,
+        time12: time12,
+        time24: time24,
+        shortDate: shortDate,
+        dayDiff: dayDiff,
+        dayShiftText: dayShiftText,
+        windowLabel: win.label,
+        windowTone: win.tone
+      };
+    });
+  }
+
   function initTimeZoneConverter() {
     if (typeof document === 'undefined') return;
 
@@ -256,6 +353,15 @@
     var validationBanner = document.getElementById('tz-validation');
     var validationText = document.getElementById('tz-validation-text');
 
+    var windowGrid = document.getElementById('tz-window-grid');
+    var windowAddSelect = document.getElementById('tz-window-add-select');
+    var windowAddBtn = document.getElementById('tz-window-add-btn');
+    var windowCopyBtn = document.getElementById('tz-window-copy-btn');
+    var presetBtns = document.querySelectorAll('.tz-preset-pill[data-preset-tz]');
+
+    var pinnedZones = loadPinnedZones();
+    var lastWindowCards = [];
+
     TIME_ZONES.forEach(function (tz) {
       var opt1 = document.createElement('option');
       opt1.value = tz.id;
@@ -266,6 +372,13 @@
       opt2.value = tz.id;
       opt2.textContent = tz.label;
       targetSelect.appendChild(opt2);
+
+      if (windowAddSelect) {
+        var opt3 = document.createElement('option');
+        opt3.value = tz.id;
+        opt3.textContent = tz.label;
+        windowAddSelect.appendChild(opt3);
+      }
     });
 
     // Sensible defaults: IST -> US Eastern (EST/EDT)
@@ -322,7 +435,133 @@
       } else {
         validationBanner.hidden = true;
       }
+
+      renderSendWindowBoard(res.instant);
     }
+
+    function renderSendWindowBoard(instant) {
+      if (!windowGrid) return;
+      lastWindowCards = buildSendWindowCardsData(instant, pinnedZones, sourceSelect.value);
+      windowGrid.innerHTML = '';
+
+      lastWindowCards.forEach(function (card) {
+        var el = document.createElement('div');
+        el.className = 'tz-window-card' + (card.id === targetSelect.value ? ' is-target-zone' : '');
+
+        var top = document.createElement('div');
+        top.className = 'tz-window-card-top';
+
+        var badge = document.createElement('span');
+        badge.className = 'tz-dst-pill';
+        badge.textContent = card.abbr + ' · ' + card.offsetLabel;
+        top.appendChild(badge);
+
+        if (pinnedZones.length > 1) {
+          var removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'tz-window-remove-btn';
+          removeBtn.setAttribute('aria-label', 'Unpin ' + card.label);
+          removeBtn.title = 'Unpin zone';
+          removeBtn.innerHTML = '&times;';
+          removeBtn.addEventListener('click', function () {
+            pinnedZones = pinnedZones.filter(function (id) { return id !== card.id; });
+            savePinnedZones(pinnedZones);
+            render();
+          });
+          top.appendChild(removeBtn);
+        }
+
+        var nameEl = document.createElement('div');
+        nameEl.className = 'tz-window-zone-name';
+        nameEl.textContent = card.label;
+
+        var timeEl = document.createElement('div');
+        timeEl.className = 'tz-window-time mono-num';
+        timeEl.textContent = card.time12;
+
+        var dateRow = document.createElement('div');
+        dateRow.className = 'tz-window-date-row';
+        dateRow.textContent = card.shortDate + ' · ' + card.time24;
+
+        var footer = document.createElement('div');
+        footer.className = 'tz-window-card-footer';
+
+        var statusPill = document.createElement('span');
+        statusPill.className = 'tz-suitability-pill tone-' + card.windowTone;
+        statusPill.textContent = card.windowLabel;
+        footer.appendChild(statusPill);
+
+        var targetBtn = document.createElement('button');
+        targetBtn.type = 'button';
+        targetBtn.className = 'tz-set-target-btn';
+        targetBtn.textContent = card.id === targetSelect.value ? 'Active Target' : 'Set Target';
+        targetBtn.disabled = card.id === targetSelect.value;
+        targetBtn.addEventListener('click', function () {
+          targetSelect.value = card.id;
+          render();
+        });
+        footer.appendChild(targetBtn);
+
+        el.appendChild(top);
+        el.appendChild(nameEl);
+        el.appendChild(timeEl);
+        el.appendChild(dateRow);
+        el.appendChild(footer);
+
+        windowGrid.appendChild(el);
+      });
+    }
+
+    if (windowAddBtn && windowAddSelect) {
+      windowAddBtn.addEventListener('click', function () {
+        var nextId = windowAddSelect.value;
+        if (!nextId) return;
+        if (pinnedZones.indexOf(nextId) === -1) {
+          pinnedZones.push(nextId);
+          savePinnedZones(pinnedZones);
+          render();
+          if (root.DailyToolkit && root.DailyToolkit.Utils) {
+            root.DailyToolkit.Utils.showToast('Zone pinned to Send Window Board');
+          }
+        } else if (root.DailyToolkit && root.DailyToolkit.Utils) {
+          root.DailyToolkit.Utils.showToast('Zone is already pinned');
+        }
+      });
+    }
+
+    if (windowCopyBtn) {
+      windowCopyBtn.addEventListener('click', function () {
+        if (!lastWindowCards.length) return;
+        var summaryLines = ['Campaign Send Window Schedule:'];
+        lastWindowCards.forEach(function (c) {
+          summaryLines.push('- ' + c.abbr + ': ' + c.shortDate + ', ' + c.time12 + ' (' + c.windowLabel + ')');
+        });
+        if (root.DailyToolkit && root.DailyToolkit.Utils) {
+          root.DailyToolkit.Utils.copyToClipboard(summaryLines.join('\n')).then(function (ok) {
+            if (ok) {
+              root.DailyToolkit.Utils.showToast('All send window times copied');
+            }
+          });
+        }
+      });
+    }
+
+    presetBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var presetTz = btn.getAttribute('data-preset-tz');
+        var presetTime = btn.getAttribute('data-preset-time');
+        if (!presetTz || !presetTime) return;
+        sourceSelect.value = presetTz;
+        if (!dateInput.value) {
+          dateInput.value = formatDateInputInZone(new Date(), presetTz).dateStr;
+        }
+        timeInput.value = presetTime;
+        render();
+        if (root.DailyToolkit && root.DailyToolkit.Utils) {
+          root.DailyToolkit.Utils.showToast('Send window set to ' + btn.textContent);
+        }
+      });
+    });
 
     sourceSelect.addEventListener('change', render);
     targetSelect.addEventListener('change', render);
@@ -363,6 +602,8 @@
     convertDateTime: convertDateTime,
     getZoneMeta: getZoneMeta,
     formatDateInputInZone: formatDateInputInZone,
+    classifySendWindow: classifySendWindow,
+    buildSendWindowCardsData: buildSendWindowCardsData,
     init: initTimeZoneConverter
   };
 })(typeof window !== 'undefined' ? window : globalThis);

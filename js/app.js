@@ -70,8 +70,35 @@
     activateTool(initialTool, false);
   }
 
+  function initLiveWorkspaceBar() {
+    var greetingEl = document.getElementById('live-greeting');
+    var clockEl = document.getElementById('live-clock-pill');
+    if (!greetingEl && !clockEl) return;
+
+    function updateClock() {
+      var now = new Date();
+      var hour = now.getHours();
+      var greeting = 'Good evening';
+      if (hour < 12) greeting = 'Good morning';
+      else if (hour < 17) greeting = 'Good afternoon';
+
+      if (greetingEl) {
+        greetingEl.textContent = greeting + ' — Email & Daily Operations Workspace';
+      }
+      if (clockEl) {
+        var datePart = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        var timePart = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        clockEl.textContent = datePart + ' · ' + timePart;
+      }
+    }
+
+    updateClock();
+    setInterval(updateClock, 30000);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initNavigation();
+    initLiveWorkspaceBar();
     if (root.DailyToolkit) {
       if (root.DailyToolkit.Percentage) root.DailyToolkit.Percentage.init();
       if (root.DailyToolkit.TimeZone) root.DailyToolkit.TimeZone.init();
