@@ -212,10 +212,19 @@
     };
   }
 
+  var TEMPLATE_OPTIONS = [
+    { value: 'followup', label: 'Professional Follow-up', dotClass: 'dot-indigo' },
+    { value: 'taskUpdate', label: 'Task Update', dotClass: 'dot-teal' },
+    { value: 'escalation', label: 'Issue Escalation', dotClass: 'dot-rose' },
+    { value: 'supportTicket', label: 'Support Ticket', dotClass: 'dot-amber' },
+    { value: 'infoRequest', label: 'Request for Information', dotClass: 'dot-blue' },
+    { value: 'general', label: 'General Professional Email', dotClass: 'dot-slate' }
+  ];
+
   function initEmailWriter() {
     if (typeof document === 'undefined') return;
 
-    var templateEl = document.getElementById('email-template');
+    var templateMount = document.getElementById('email-template-dropdown');
     var recipientEl = document.getElementById('email-recipient');
     var subjectEl = document.getElementById('email-subject');
     var pointsEl = document.getElementById('email-points');
@@ -231,9 +240,24 @@
     var wordCountEl = document.getElementById('email-word-count');
     var copyFeedbackEl = document.getElementById('email-copy-feedback');
 
+    if (!templateMount) return;
+
     var activeTone = 'professional';
     var hasManualEdits = false;
     var copyFeedbackTimer = null;
+
+    var createDropdown = root.DailyToolkit && root.DailyToolkit.Utils && root.DailyToolkit.Utils.createPremiumDropdown;
+    var templateDropdown = createDropdown({
+      variant: 'form',
+      triggerId: 'email-template',
+      ariaLabel: 'Template',
+      options: TEMPLATE_OPTIONS,
+      value: 'followup',
+      onChange: function () {
+        applyGeneratedDraft(false);
+      }
+    });
+    templateMount.appendChild(templateDropdown.el);
 
     function updateCounts() {
       var Utils = root.DailyToolkit && root.DailyToolkit.Utils;
@@ -247,7 +271,7 @@
         return;
       }
       var draft = generateEmailDraft({
-        template: templateEl.value,
+        template: templateDropdown.getValue(),
         tone: activeTone,
         recipient: recipientEl.value,
         subject: subjectEl.value,
@@ -272,10 +296,6 @@
       });
     });
 
-    templateEl.addEventListener('change', function () {
-      applyGeneratedDraft(false);
-    });
-
     [recipientEl, subjectEl, pointsEl].forEach(function (el) {
       el.addEventListener('input', function () {
         applyGeneratedDraft(false);
@@ -298,7 +318,7 @@
     });
 
     resetBtn.addEventListener('click', function () {
-      templateEl.value = 'followup';
+      templateDropdown.setValue('followup');
       recipientEl.value = '';
       subjectEl.value = '';
       pointsEl.value = '';

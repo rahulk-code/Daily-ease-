@@ -12,7 +12,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261210" />
+  <link rel="stylesheet" href="styles.css?v=20261210c" />
   <link rel="icon" type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E%3Crect width='36' height='36' rx='10' fill='%23B4532A'/%3E%3Cpath d='M11 18.5L15.5 23L25 13' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 </head>
@@ -347,7 +347,7 @@
 
               <div class="field-group">
                 <label class="field-label" for="tz-source-select">Source Time Zone</label>
-                <select id="tz-source-select" class="input-control select-control"></select>
+                <div class="premium-dropdown-mount" id="tz-source-dropdown"></div>
               </div>
 
               <div class="input-grid-2">
@@ -390,7 +390,7 @@
 
               <div class="field-group">
                 <label class="field-label" for="tz-target-select">Target Time Zone</label>
-                <select id="tz-target-select" class="input-control select-control"></select>
+                <div class="premium-dropdown-mount" id="tz-target-dropdown"></div>
               </div>
 
               <div class="tz-converted-display">
@@ -459,7 +459,7 @@
 
               <div class="tz-pin-controls">
                 <label class="sr-only" for="tz-window-add-select">Pin a time zone</label>
-                <select id="tz-window-add-select" class="input-control select-control tz-pin-select"></select>
+                <div class="premium-dropdown-mount tz-pin-dropdown" id="tz-window-add-dropdown"></div>
                 <button type="button" class="btn btn-secondary btn-sm" id="tz-window-add-btn">+ Pin Zone</button>
               </div>
             </div>
@@ -495,14 +495,7 @@
 
               <div class="field-group">
                 <label class="field-label" for="email-template">Template</label>
-                <select id="email-template" class="input-control select-control">
-                  <option value="followup">Professional Follow-up</option>
-                  <option value="taskUpdate">Task Update</option>
-                  <option value="escalation">Issue Escalation</option>
-                  <option value="supportTicket">Support Ticket</option>
-                  <option value="infoRequest">Request for Information</option>
-                  <option value="general">General Professional Email</option>
-                </select>
+                <div class="premium-dropdown-mount" id="email-template-dropdown"></div>
               </div>
 
               <div class="field-group">
@@ -901,13 +894,13 @@
     <span id="app-toast-text"></span>
   </div>
 
-  <script defer src="js/utils.js?v=20261210"></script>
-  <script defer src="js/percentage.js?v=20261210"></script>
-  <script defer src="js/timezone.js?v=20261210"></script>
-  <script defer src="js/email.js?v=20261210"></script>
-  <script defer src="js/formatter.js?v=20261210"></script>
-  <script defer src="js/checklist.js?v=20261210"></script>
-  <script defer src="js/app.js?v=20261210"></script>
+  <script defer src="js/utils.js?v=20261210c"></script>
+  <script defer src="js/percentage.js?v=20261210c"></script>
+  <script defer src="js/timezone.js?v=20261210c"></script>
+  <script defer src="js/email.js?v=20261210c"></script>
+  <script defer src="js/formatter.js?v=20261210c"></script>
+  <script defer src="js/checklist.js?v=20261210c"></script>
+  <script defer src="js/app.js?v=20261210c"></script>
 </body>
 
 </html>

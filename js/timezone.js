@@ -327,11 +327,28 @@
     });
   }
 
+  function getZoneDotClass(zoneId) {
+    if (zoneId === 'Asia/Kolkata') return 'dot-amber';
+    if (zoneId.indexOf('America/') === 0) return 'dot-indigo';
+    if (zoneId.indexOf('Europe/') === 0 || zoneId === 'GMT' || zoneId === 'UTC') return 'dot-teal';
+    return 'dot-sky';
+  }
+
+  function mapTimeZoneOptions() {
+    return TIME_ZONES.map(function (tz) {
+      return {
+        value: tz.id,
+        label: tz.label,
+        dotClass: getZoneDotClass(tz.id)
+      };
+    });
+  }
+
   function initTimeZoneConverter() {
     if (typeof document === 'undefined') return;
 
-    var sourceSelect = document.getElementById('tz-source-select');
-    var targetSelect = document.getElementById('tz-target-select');
+    var sourceMount = document.getElementById('tz-source-dropdown');
+    var targetMount = document.getElementById('tz-target-dropdown');
     var dateInput = document.getElementById('tz-date-input');
     var timeInput = document.getElementById('tz-time-input');
     var swapBtn = document.getElementById('tz-swap-btn');
@@ -354,47 +371,60 @@
     var validationText = document.getElementById('tz-validation-text');
 
     var windowGrid = document.getElementById('tz-window-grid');
-    var windowAddSelect = document.getElementById('tz-window-add-select');
+    var windowAddMount = document.getElementById('tz-window-add-dropdown');
     var windowAddBtn = document.getElementById('tz-window-add-btn');
     var windowCopyBtn = document.getElementById('tz-window-copy-btn');
     var presetBtns = document.querySelectorAll('.tz-preset-pill[data-preset-tz]');
 
+    if (!sourceMount || !targetMount) return;
+
     var pinnedZones = loadPinnedZones();
     var lastWindowCards = [];
+    var tzOptions = mapTimeZoneOptions();
+    var createDropdown = root.DailyToolkit && root.DailyToolkit.Utils && root.DailyToolkit.Utils.createPremiumDropdown;
 
-    TIME_ZONES.forEach(function (tz) {
-      var opt1 = document.createElement('option');
-      opt1.value = tz.id;
-      opt1.textContent = tz.label;
-      sourceSelect.appendChild(opt1);
-
-      var opt2 = document.createElement('option');
-      opt2.value = tz.id;
-      opt2.textContent = tz.label;
-      targetSelect.appendChild(opt2);
-
-      if (windowAddSelect) {
-        var opt3 = document.createElement('option');
-        opt3.value = tz.id;
-        opt3.textContent = tz.label;
-        windowAddSelect.appendChild(opt3);
-      }
+    var sourceDropdown = createDropdown({
+      variant: 'form',
+      triggerId: 'tz-source-select',
+      ariaLabel: 'Source Time Zone',
+      options: tzOptions,
+      value: 'Asia/Kolkata',
+      onChange: function () { render(); }
     });
+    sourceMount.appendChild(sourceDropdown.el);
 
-    // Sensible defaults: IST -> US Eastern (EST/EDT)
-    sourceSelect.value = 'Asia/Kolkata';
-    targetSelect.value = 'America/New_York';
+    var targetDropdown = createDropdown({
+      variant: 'form',
+      triggerId: 'tz-target-select',
+      ariaLabel: 'Target Time Zone',
+      options: tzOptions,
+      value: 'America/New_York',
+      onChange: function () { render(); }
+    });
+    targetMount.appendChild(targetDropdown.el);
+
+    var windowAddDropdown = null;
+    if (windowAddMount) {
+      windowAddDropdown = createDropdown({
+        variant: 'compact',
+        triggerId: 'tz-window-add-select',
+        ariaLabel: 'Pin a time zone',
+        options: tzOptions,
+        value: TIME_ZONES[0].id
+      });
+      windowAddMount.appendChild(windowAddDropdown.el);
+    }
 
     function setToNow() {
       var now = new Date();
-      var formatted = formatDateInputInZone(now, sourceSelect.value);
+      var formatted = formatDateInputInZone(now, sourceDropdown.getValue());
       dateInput.value = formatted.dateStr;
       timeInput.value = formatted.timeStr;
       render();
     }
 
     function render() {
-      var res = convertDateTime(dateInput.value, timeInput.value, sourceSelect.value, targetSelect.value);
+      var res = convertDateTime(dateInput.value, timeInput.value, sourceDropdown.getValue(), targetDropdown.getValue());
       if (res.status !== 'ok') {
         targetTimeEl.textContent = '—';
         target24hEl.textContent = '';
@@ -441,12 +471,13 @@
 
     function renderSendWindowBoard(instant) {
       if (!windowGrid) return;
-      lastWindowCards = buildSendWindowCardsData(instant, pinnedZones, sourceSelect.value);
+      lastWindowCards = buildSendWindowCardsData(instant, pinnedZones, sourceDropdown.getValue());
       windowGrid.innerHTML = '';
 
       lastWindowCards.forEach(function (card) {
+        var isTarget = card.id === targetDropdown.getValue();
         var el = document.createElement('div');
-        el.className = 'tz-window-card' + (card.id === targetSelect.value ? ' is-target-zone' : '');
+        el.className = 'tz-window-card' + (isTarget ? ' is-target-zone' : '');
 
         var top = document.createElement('div');
         top.className = 'tz-window-card-top';
@@ -494,10 +525,10 @@
         var targetBtn = document.createElement('button');
         targetBtn.type = 'button';
         targetBtn.className = 'tz-set-target-btn';
-        targetBtn.textContent = card.id === targetSelect.value ? 'Active Target' : 'Set Target';
-        targetBtn.disabled = card.id === targetSelect.value;
+        targetBtn.textContent = isTarget ? 'Active Target' : 'Set Target';
+        targetBtn.disabled = isTarget;
         targetBtn.addEventListener('click', function () {
-          targetSelect.value = card.id;
+          targetDropdown.setValue(card.id);
           render();
         });
         footer.appendChild(targetBtn);
@@ -512,9 +543,9 @@
       });
     }
 
-    if (windowAddBtn && windowAddSelect) {
+    if (windowAddBtn && windowAddDropdown) {
       windowAddBtn.addEventListener('click', function () {
-        var nextId = windowAddSelect.value;
+        var nextId = windowAddDropdown.getValue();
         if (!nextId) return;
         if (pinnedZones.indexOf(nextId) === -1) {
           pinnedZones.push(nextId);
@@ -551,7 +582,7 @@
         var presetTz = btn.getAttribute('data-preset-tz');
         var presetTime = btn.getAttribute('data-preset-time');
         if (!presetTz || !presetTime) return;
-        sourceSelect.value = presetTz;
+        sourceDropdown.setValue(presetTz);
         if (!dateInput.value) {
           dateInput.value = formatDateInputInZone(new Date(), presetTz).dateStr;
         }
@@ -563,15 +594,13 @@
       });
     });
 
-    sourceSelect.addEventListener('change', render);
-    targetSelect.addEventListener('change', render);
     dateInput.addEventListener('input', render);
     timeInput.addEventListener('input', render);
 
     swapBtn.addEventListener('click', function () {
-      var prevSource = sourceSelect.value;
-      sourceSelect.value = targetSelect.value;
-      targetSelect.value = prevSource;
+      var prevSource = sourceDropdown.getValue();
+      sourceDropdown.setValue(targetDropdown.getValue());
+      targetDropdown.setValue(prevSource);
       render();
     });
 

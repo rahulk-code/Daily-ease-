@@ -1935,11 +1935,9 @@ textarea {
   gap: 8px;
 }
 
-.tz-pin-select {
-  min-height: 36px;
-  padding: 6px 34px 6px 10px;
-  font-size: 13px;
-  max-width: 240px;
+.tz-pin-dropdown {
+  min-width: 230px;
+  flex: 1;
 }
 
 .tz-window-grid {
@@ -2255,6 +2253,15 @@ textarea {
   box-shadow: var(--shadow-xs);
 }
 
+.pdd-variant-compact .pdd-trigger {
+  height: 36px;
+  padding: 0 10px 0 11px;
+  border-radius: 9px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-xs);
+}
+
 .pdd-variant-inline .pdd-trigger {
   height: 32px;
   padding: 0 8px 0 10px;
@@ -2282,6 +2289,7 @@ textarea {
 }
 
 .pdd-variant-form .pdd-trigger:hover,
+.pdd-variant-compact .pdd-trigger:hover,
 .pdd-variant-inline .pdd-trigger:hover {
   background: var(--bg-warm-tint);
 }
@@ -2737,8 +2745,8 @@ textarea {
   .tz-pin-controls {
     width: 100%;
   }
-  .tz-pin-select {
+  .tz-pin-dropdown {
     flex: 1;
-    max-width: none;
+    min-width: 0;
   }
 }
