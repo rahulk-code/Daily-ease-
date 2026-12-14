@@ -1,10 +1,6 @@
 'use strict';
 
-try {
-  require('dotenv').config({ quiet: true });
-} catch (_) {
-  // .env is optional in managed cloud environments like Railway
-}
+require('./server/utils/load-env').loadEnvFiles();
 
 const path = require('node:path');
 const express = require('express');

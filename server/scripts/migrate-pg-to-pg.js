@@ -1,10 +1,6 @@
 'use strict';
 
-try {
-  require('dotenv').config({ quiet: true });
-} catch (_) {
-  // Optional
-}
+require('../utils/load-env').loadEnvFiles();
 
 const crypto = require('node:crypto');
 const fs = require('node:fs');

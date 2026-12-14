@@ -22,3 +22,4 @@ data/backups/
 .env.*
 !.env.example
 *.dump
+.neon
