@@ -202,13 +202,20 @@
     };
   }
 
+  function getChecklistStorageKey() {
+    if (root.DailyToolkit && root.DailyToolkit.AuthClient && root.DailyToolkit.AuthClient.getUser()) {
+      return root.DailyToolkit.AuthClient.getUserStorageKey(STORAGE_KEY);
+    }
+    return STORAGE_KEY;
+  }
+
   function loadState(currentDate) {
     var currentWeekId = getWeekIdentifier(currentDate || new Date());
     var defaultState = buildDefaultState(currentWeekId);
 
     try {
       if (typeof localStorage === 'undefined') return defaultState;
-      var raw = localStorage.getItem(STORAGE_KEY);
+      var raw = localStorage.getItem(getChecklistStorageKey());
       if (!raw) {
         saveState(defaultState);
         return defaultState;
@@ -253,7 +260,10 @@
   function saveState(state) {
     try {
       if (typeof localStorage !== 'undefined') {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(getChecklistStorageKey(), JSON.stringify(state));
+      }
+      if (root.DailyToolkit && root.DailyToolkit.AuthClient && root.DailyToolkit.AuthClient.getUser()) {
+        root.DailyToolkit.AuthClient.saveUserModule('checklist', state, 'Weekly Checklist').catch(function () {});
       }
     } catch (e) {
       // Ignore storage quota or private mode restrictions

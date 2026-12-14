@@ -1,0 +1,30 @@
+{
+  "name": "daily-ease-ops-platform",
+  "version": "2.0.0",
+  "description": "Multi-user Email & Campaign Ops Toolkit with secure authentication and SQLite persistence",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node verify_multiuser_auth.js",
+    "create-admin": "node server/cli-create-admin.js",
+    "init-admin": "node server/cli-init-admin.js",
+    "reset-admin": "node server/cli-reset-admin.js",
+    "db:migrate": "node server/scripts/db-migrate.js",
+    "db:migrate-from-sqlite": "node server/scripts/migrate-sqlite-to-pg.js",
+    "backup:run": "node server/scripts/backup-run.js",
+    "backup:restore": "node server/scripts/backup-restore.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
+    "express": "^4.21.2",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  }
+}

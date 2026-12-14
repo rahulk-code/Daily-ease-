@@ -11,3 +11,14 @@ desktop.ini
 
 # Logs
 *.log
+
+# Node & SQLite database
+node_modules/
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/backups/
+.env
+.env.*
+!.env.example
+*.dump

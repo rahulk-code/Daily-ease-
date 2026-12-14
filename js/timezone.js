@@ -243,10 +243,17 @@
     return { label: 'Off-Hours', tone: 'off' };
   }
 
+  function getSendWindowStorageKey() {
+    if (root.DailyToolkit && root.DailyToolkit.AuthClient && root.DailyToolkit.AuthClient.getUser()) {
+      return root.DailyToolkit.AuthClient.getUserStorageKey(SEND_WINDOW_STORAGE_KEY);
+    }
+    return SEND_WINDOW_STORAGE_KEY;
+  }
+
   function loadPinnedZones() {
     try {
       if (typeof localStorage === 'undefined') return DEFAULT_PINNED_ZONES.slice();
-      var raw = localStorage.getItem(SEND_WINDOW_STORAGE_KEY);
+      var raw = localStorage.getItem(getSendWindowStorageKey());
       if (!raw) return DEFAULT_PINNED_ZONES.slice();
       var parsed = JSON.parse(raw);
       if (!Array.isArray(parsed) || parsed.length === 0) return DEFAULT_PINNED_ZONES.slice();
@@ -262,7 +269,10 @@
   function savePinnedZones(zones) {
     try {
       if (typeof localStorage !== 'undefined') {
-        localStorage.setItem(SEND_WINDOW_STORAGE_KEY, JSON.stringify(zones));
+        localStorage.setItem(getSendWindowStorageKey(), JSON.stringify(zones));
+      }
+      if (root.DailyToolkit && root.DailyToolkit.AuthClient && root.DailyToolkit.AuthClient.getUser()) {
+        root.DailyToolkit.AuthClient.saveUserModule('sendWindowZones', zones, 'Send Window Zones').catch(function () {});
       }
     } catch (e) {
       // Ignore storage errors

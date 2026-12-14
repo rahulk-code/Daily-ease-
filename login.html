@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Email &amp; Campaign Ops</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="login.css" />
+</head>
+<body>
+  <div class="page-wrapper">
+    <main class="auth-layout">
+      <!-- Left Column: Brand & Minimal Operational Illustration -->
+      <section class="brand-panel" aria-label="Workspace overview">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </svg>
+          </div>
+          <span class="brand-name">EMAIL &amp; CAMPAIGN OPS</span>
+        </div>
+
+        <h1 class="brand-tagline">Your Campaign Operations. One Intelligent Workspace.</h1>
+        <p class="brand-subcopy">
+          Centralized campaign checklists, pre-send QA verification, HTML creative previews, and multi-zone scheduling built for internal operations teams.
+        </p>
+
+        <!-- Minimal Corporate Illustration -->
+        <div class="illustration-card" aria-hidden="true">
+          <svg viewBox="0 0 380 210" fill="none" xmlns="http://www.w3.org/2000/svg" class="ops-illustration">
+            <rect x="1" y="1" width="378" height="208" rx="14" fill="#FFFFFF" stroke="#E5E1DA" stroke-width="1.5" />
+            <!-- Top header strip -->
+            <rect x="18" y="18" width="120" height="10" rx="5" fill="#EDE6D9" />
+            <rect x="292" y="16" width="70" height="14" rx="7" fill="#F8ECE6" />
+            <circle cx="304" cy="23" r="3" fill="#B6532D" />
+            <rect x="312" y="21" width="38" height="4" rx="2" fill="#B6532D" />
+
+            <!-- Divider -->
+            <line x1="18" y1="44" x2="362" y2="44" stroke="#E5E1DA" stroke-width="1" />
+
+            <!-- Left mock creative card -->
+            <rect x="18" y="60" width="166" height="130" rx="10" fill="#F8F7F4" stroke="#E5E1DA" />
+            <rect x="32" y="74" width="78" height="8" rx="4" fill="#292929" opacity="0.82" />
+            <rect x="32" y="90" width="138" height="6" rx="3" fill="#777777" opacity="0.32" />
+            <rect x="32" y="102" width="118" height="6" rx="3" fill="#777777" opacity="0.32" />
+            <rect x="32" y="122" width="138" height="28" rx="6" fill="#EDE6D9" />
+            <rect x="32" y="162" width="84" height="16" rx="6" fill="#B6532D" />
+
+            <!-- Right checklist summary rows -->
+            <rect x="200" y="60" width="162" height="36" rx="8" fill="#FFFFFF" stroke="#E5E1DA" />
+            <circle cx="218" cy="78" r="7" fill="#F8ECE6" />
+            <path d="M214.8 78L217.1 80.3L221.4 76" stroke="#B6532D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="234" y="73" width="76" height="5" rx="2.5" fill="#292929" opacity="0.75" />
+            <rect x="234" y="82" width="52" height="4" rx="2" fill="#777777" opacity="0.4" />
+
+            <rect x="200" y="107" width="162" height="36" rx="8" fill="#FFFFFF" stroke="#E5E1DA" />
+            <circle cx="218" cy="125" r="7" fill="#F8ECE6" />
+            <path d="M214.8 125L217.1 127.3L221.4 123" stroke="#B6532D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="234" y="120" width="90" height="5" rx="2.5" fill="#292929" opacity="0.75" />
+            <rect x="234" y="129" width="64" height="4" rx="2" fill="#777777" opacity="0.4" />
+
+            <rect x="200" y="154" width="162" height="36" rx="8" fill="#F8F7F4" stroke="#E5E1DA" />
+            <circle cx="218" cy="172" r="7" fill="#EDE6D9" />
+            <rect x="234" y="167" width="68" height="5" rx="2.5" fill="#292929" opacity="0.6" />
+            <rect x="234" y="176" width="44" height="4" rx="2" fill="#777777" opacity="0.35" />
+          </svg>
+        </div>
+
+        <ul class="feature-list">
+          <li>
+            <span class="check-pill" aria-hidden="true">&#10003;</span>
+            <span>Role-based access &amp; personal team workspaces</span>
+          </li>
+          <li>
+            <span class="check-pill" aria-hidden="true">&#10003;</span>
+            <span>Visual HTML creative preview, QA checks &amp; timezone sync</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Right Column: Clean White Login Card -->
+      <section class="card-column" aria-live="polite">
+        <div class="mobile-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </svg>
+          </div>
+          <span class="brand-name">EMAIL &amp; CAMPAIGN OPS</span>
+        </div>
+
+        <div class="login-card" id="authCard">
+          <!-- Standard Sign-In Form -->
+          <div id="loginView">
+            <div class="card-head">
+              <h2>Welcome Back!</h2>
+              <p>Sign in to access your workspace.</p>
+            </div>
+
+            <div class="alert-banner" id="loginError" role="alert" hidden></div>
+            <div class="success-banner" id="loginSuccess" role="status" hidden></div>
+
+            <form id="loginForm" novalidate>
+              <div class="field-group">
+                <label for="usernameInput">User ID / Username</label>
+                <div class="input-wrap">
+                  <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  <input type="text" id="usernameInput" name="username" autocomplete="username" placeholder="Enter your username" required />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="passwordInput">Password</label>
+                <div class="input-wrap">
+                  <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                  <input type="password" id="passwordInput" name="password" autocomplete="current-password" placeholder="Enter your password" required />
+                  <button type="button" class="toggle-pw" id="togglePwBtn" aria-label="Show password" title="Show password">
+                    <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" hidden>
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                      <line x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label class="checkbox-wrap">
+                  <input type="checkbox" id="rememberMeInput" name="rememberMe" />
+                  <span class="checkbox-box" aria-hidden="true"></span>
+                  <span>Remember Me</span>
+                </label>
+                <button type="button" class="link-btn" id="forgotPwBtn">Forgot Password?</button>
+              </div>
+
+              <button type="submit" class="submit-btn" id="loginSubmitBtn">
+                <span class="btn-label">Sign In</span>
+                <span class="btn-spinner" aria-hidden="true"></span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Mandatory First-Login Password Change View -->
+          <div id="forcePasswordView" hidden>
+            <div class="card-head">
+              <span class="status-pill">First-Time Setup Required</span>
+              <h2>Change Temporary Password</h2>
+              <p>For your security, please set a new personal password before accessing the workspace.</p>
+            </div>
+
+            <div class="alert-banner" id="forcePwError" role="alert" hidden></div>
+            <div class="success-banner" id="forcePwSuccess" role="status" hidden></div>
+
+            <form id="forcePwForm" novalidate>
+              <div class="field-group">
+                <label for="newPasswordInput">New Password (minimum 8 characters)</label>
+                <div class="input-wrap no-left-icon">
+                  <input type="password" id="newPasswordInput" autocomplete="new-password" placeholder="Create a strong password" required minlength="8" />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="confirmPasswordInput">Confirm New Password</label>
+                <div class="input-wrap no-left-icon">
+                  <input type="password" id="confirmPasswordInput" autocomplete="new-password" placeholder="Re-enter your new password" required minlength="8" />
+                </div>
+              </div>
+
+              <button type="submit" class="submit-btn" id="forcePwSubmitBtn">
+                <span class="btn-label">Save New Password &amp; Continue</span>
+                <span class="btn-spinner" aria-hidden="true"></span>
+              </button>
+
+              <button type="button" class="secondary-text-btn" id="cancelForcePwBtn">Sign out and use another account</button>
+            </form>
+          </div>
+
+          <!-- Fallback Initial Admin Bootstrap View (only shown if DB has 0 users) -->
+          <div id="bootstrapView" hidden>
+            <div class="card-head">
+              <span class="status-pill">Initial Setup</span>
+              <h2>Create Admin Account</h2>
+              <p>No users exist in the database yet. Create the primary administrator account to begin.</p>
+            </div>
+
+            <div class="alert-banner" id="bootstrapError" role="alert" hidden></div>
+
+            <form id="bootstrapForm" novalidate>
+              <div class="field-group">
+                <label for="bootFullName">Full Name</label>
+                <div class="input-wrap no-left-icon">
+                  <input type="text" id="bootFullName" placeholder="e.g. Workspace Administrator" required />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="bootUsername">Admin User ID</label>
+                <div class="input-wrap no-left-icon">
+                  <input type="text" id="bootUsername" placeholder="e.g. admin" required />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="bootEmail">Email (Optional)</label>
+                <div class="input-wrap no-left-icon">
+                  <input type="email" id="bootEmail" placeholder="admin@company.com" />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="bootPassword">Password (minimum 8 characters)</label>
+                <div class="input-wrap no-left-icon">
+                  <input type="password" id="bootPassword" placeholder="Create a strong password" required minlength="8" />
+                </div>
+              </div>
+
+              <button type="submit" class="submit-btn" id="bootstrapSubmitBtn">
+                <span class="btn-label">Initialize Workspace</span>
+                <span class="btn-spinner" aria-hidden="true"></span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="login-footer">
+      <span>Secure Internal Workspace</span>
+      <span class="sep" aria-hidden="true">|</span>
+      <span>Email &amp; Campaign Operations</span>
+    </footer>
+  </div>
+
+  <!-- Forgot Password Modal -->
+  <div class="modal-backdrop" id="forgotModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="forgotModalTitle">
+      <h3 id="forgotModalTitle">Password Reset Instructions</h3>
+      <p>
+        For security, employee accounts are managed centrally. Please contact your workspace administrator to reset your password or reactivate your account.
+      </p>
+      <p class="modal-hint">
+        Administrators who need to reset an Admin password from the server console can run: <code>npm run reset-admin</code>
+      </p>
+      <button type="button" class="submit-btn" id="closeForgotModal">Close</button>
+    </div>
+  </div>
+
+  <script src="login.js"></script>
+</body>
+</html>

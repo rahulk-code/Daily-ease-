@@ -543,6 +543,94 @@
       state.justEvaluated = true;
     }
 
+    function pasteText(rawText) {
+      clearError();
+      var cleaned = String(rawText || '')
+        .trim()
+        .replace(/[\u2212\u2013\u2014]/g, '-')
+        .replace(/[×xX]/g, '*')
+        .replace(/÷/g, '/')
+        .replace(/[$₹€£¥,\s]/g, '');
+
+      if (!cleaned) {
+        state.error = 'Clipboard is empty';
+        return { ok: false, error: state.error };
+      }
+
+      // Check percentage paste like "15%"
+      if (/^[+-]?(\d+\.?\d*|\.\d+)%$/.test(cleaned)) {
+        var pctNum = Number(cleaned.slice(0, -1));
+        if (Number.isFinite(pctNum)) {
+          if (state.justEvaluated) {
+            state.tokens = [];
+            state.historyText = '';
+          }
+          state.currentInput = formatCalcDisplay(pctNum);
+          state.waitingForOperand = false;
+          state.justEvaluated = false;
+          applyUnary('percent');
+          return { ok: true, value: state.currentInput };
+        }
+      }
+
+      // Check single numeric value like "1234.56" or "-89.5"
+      if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(cleaned)) {
+        var num = Number(cleaned);
+        if (!Number.isFinite(num)) {
+          state.error = 'Pasted number is too large';
+          return { ok: false, error: state.error };
+        }
+        if (state.justEvaluated) {
+          state.tokens = [];
+          state.historyText = '';
+        }
+        state.currentInput = formatCalcDisplay(num);
+        state.waitingForOperand = false;
+        state.justEvaluated = false;
+        return { ok: true, value: state.currentInput };
+      }
+
+      // Check simple arithmetic expression like "120+45*2"
+      var tokenMatches = cleaned.match(/^[+-]?(\d+\.?\d*|\.\d+)([+\-*/^][+-]?(\d+\.?\d*|\.\d+))+$/);
+      if (tokenMatches) {
+        var exprTokens = [];
+        var re = /([+-]?(?:\d+\.?\d*|\.\d+))|([+\-*/^])/g;
+        var idx = 0;
+        while (idx < cleaned.length) {
+          // Alternate number and operator
+          if (exprTokens.length % 2 === 0) {
+            var numMatch = /^[+-]?(\d+\.?\d*|\.\d+)/.exec(cleaned.slice(idx));
+            if (!numMatch) break;
+            exprTokens.push(Number(numMatch[0]));
+            idx += numMatch[0].length;
+          } else {
+            var opChar = cleaned[idx];
+            if ('+-*/^'.indexOf(opChar) === -1) break;
+            exprTokens.push(opChar);
+            idx += 1;
+          }
+        }
+        if (idx === cleaned.length && exprTokens.length >= 3 && exprTokens.length % 2 === 1) {
+          var evalRes = evaluateTokens(exprTokens);
+          if (!evalRes.ok) {
+            state.error = evalRes.error;
+            return { ok: false, error: state.error };
+          }
+          state.historyText = exprTokens.map(function (t, tIdx) {
+            return tIdx % 2 === 1 ? opSymbol(t) : formatCalcDisplay(t);
+          }).join(' ') + ' =';
+          state.currentInput = formatCalcDisplay(evalRes.value);
+          state.tokens = [];
+          state.waitingForOperand = false;
+          state.justEvaluated = true;
+          return { ok: true, value: state.currentInput };
+        }
+      }
+
+      state.error = 'Pasted text is not a valid number';
+      return { ok: false, error: state.error };
+    }
+
     return {
       getState: function () { return state; },
       clear: clear,
@@ -551,7 +639,8 @@
       backspace: backspace,
       applyUnary: applyUnary,
       inputOperator: inputOperator,
-      equals: equals
+      equals: equals,
+      pasteText: pasteText
     };
   }
 
@@ -560,19 +649,32 @@
     var historyEl = document.getElementById('std-calc-history');
     var errorEl = document.getElementById('std-calc-error');
     var gridEl = document.getElementById('std-calc-grid');
+    var pasteBtn = document.getElementById('std-calc-paste-btn');
     if (!displayEl || !gridEl) return null;
 
     var calc = createStandardCalculator();
 
     function renderStd() {
       var st = calc.getState();
-      displayEl.textContent = st.currentInput;
+      if (displayEl.tagName === 'INPUT') {
+        displayEl.value = st.currentInput;
+      } else {
+        displayEl.textContent = st.currentInput;
+      }
       historyEl.innerHTML = st.historyText ? st.historyText : '&nbsp;';
       if (st.error) {
         errorEl.textContent = st.error;
         errorEl.hidden = false;
       } else {
         errorEl.hidden = true;
+      }
+    }
+
+    function handlePastedString(raw) {
+      var res = calc.pasteText(raw);
+      renderStd();
+      if (res.ok && root.DailyToolkit && root.DailyToolkit.Utils) {
+        root.DailyToolkit.Utils.showToast('Pasted ' + res.value);
       }
     }
 
@@ -601,10 +703,65 @@
       renderStd();
     });
 
-    document.addEventListener('keydown', function (e) {
+    displayEl.addEventListener('paste', function (e) {
+      e.preventDefault();
+      var text = (e.clipboardData && e.clipboardData.getData('text')) || '';
+      handlePastedString(text);
+    });
+
+    displayEl.addEventListener('input', function () {
+      // Fallback for mobile virtual keyboards or direct edit
+      var raw = displayEl.value;
+      var res = calc.pasteText(raw);
+      if (res.ok) {
+        renderStd();
+      } else {
+        renderStd();
+      }
+    });
+
+    if (pasteBtn) {
+      pasteBtn.addEventListener('click', function () {
+        if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.readText) {
+          navigator.clipboard.readText().then(
+            function (text) {
+              handlePastedString(text);
+            },
+            function () {
+              displayEl.focus();
+              if (displayEl.select) displayEl.select();
+              if (root.DailyToolkit && root.DailyToolkit.Utils) {
+                root.DailyToolkit.Utils.showToast('Press Ctrl+V in the display slot to paste');
+              }
+            }
+          );
+        } else {
+          displayEl.focus();
+          if (displayEl.select) displayEl.select();
+          if (root.DailyToolkit && root.DailyToolkit.Utils) {
+            root.DailyToolkit.Utils.showToast('Press Ctrl+V in the display slot to paste');
+          }
+        }
+      });
+    }
+
+    document.addEventListener('paste', function (e) {
       if (!isActiveFn()) return;
+      if (e.target === displayEl) return; // Handled on displayEl directly
       var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      var text = (e.clipboardData && e.clipboardData.getData('text')) || '';
+      if (text) {
+        e.preventDefault();
+        handlePastedString(text);
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (!isActiveFn()) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+      if (e.target !== displayEl && (tag === 'input' || tag === 'textarea' || tag === 'select')) return;
 
       if (/^[0-9]$/.test(e.key)) {
         e.preventDefault();
@@ -634,6 +791,9 @@
         e.preventDefault();
         calc.clear();
         renderStd();
+      } else if (e.target === displayEl && e.key.length === 1) {
+        // Prevent non-numeric letters from typing into the calculator slot
+        e.preventDefault();
       }
     });
 
