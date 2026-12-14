@@ -2,33 +2,45 @@ name: Off-Platform PostgreSQL Backup
 
 on:
   schedule:
-    # Runs daily at 02:00 UTC
+    # Runs once daily at 02:00 UTC directly against PostgreSQL (never sends traffic to Render)
     - cron: '0 2 * * *'
   workflow_dispatch:
 
 jobs:
   pg-backup:
     runs-on: ubuntu-latest
-    # Runs only if DATABASE_URL repository secret is configured
+    # Runs only if repository variable ENABLE_GITHUB_PG_BACKUP=true and secret DATABASE_URL (prefer direct non-pooler Neon URL) are configured
     if: ${{ vars.ENABLE_GITHUB_PG_BACKUP == 'true' }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install production dependencies
+        run: npm ci --omit=dev
+
       - name: Install PostgreSQL client
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
 
-      - name: Create pg_dump custom backup
+      - name: Create pg_dump custom backup and verified JSON snapshot
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BACKUP_DIR: ./backup_artifacts
         run: |
+          mkdir -p backup_artifacts
           STAMP=$(date -u +%Y%m%dT%H%M%SZ)
-          pg_dump "$DATABASE_URL" --format=custom --no-owner --no-acl --file="ops_pg_backup_${STAMP}.dump"
+          pg_dump "$DATABASE_URL" --format=custom --no-owner --no-acl --file="backup_artifacts/ops_pg_backup_${STAMP}.dump"
+          npm run backup:run
 
-      - name: Upload backup artifact (30-day retention)
+      - name: Upload external backup artifacts (30-day retention)
         uses: actions/upload-artifact@v4
         with:
           name: pg-backup-${{ github.run_id }}
-          path: ops_pg_backup_*.dump
+          path: backup_artifacts/
           retention-days: 30

@@ -8,10 +8,11 @@ const { PGlite } = require('@electric-sql/pglite');
 
 const { createApp } = require('./server');
 const { createDatabase } = require('./server/db');
-const { shouldUseSsl } = require('./server/db/postgres-adapter');
+const { shouldUseSsl, buildPoolConfig, isTransientPgError, wrapRunner } = require('./server/db/postgres-adapter');
 const { ensureInitialAdmin, resetAdminPassword } = require('./server/init-admin');
 const { createBackupSnapshot, restoreBackupSnapshot, listBackups } = require('./server/backups');
 const { migrateSqliteToPostgres } = require('./server/scripts/migrate-sqlite-to-pg');
+const { migratePostgresToPostgres } = require('./server/scripts/migrate-pg-to-pg');
 
 function request(server, method, reqPath, body = null, headers = {}) {
   return new Promise((resolve, reject) => {
@@ -393,11 +394,82 @@ async function testSqliteToPostgresMigrationAndBackupRestore() {
   await pgDb2.close();
 }
 
+async function testNeonCompatibilityAndPgToPgMigration() {
+  // 1. Verify Neon pooled & direct URL handling strips sslmode cleanly and enforces TLS verification
+  const neonPoolCfg = buildPoolConfig('postgresql://user:pass@ep-cool-rain-123456-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require');
+  assert(!neonPoolCfg.connectionString.includes('sslmode='));
+  assert.strictEqual(neonPoolCfg.ssl.rejectUnauthorized, true);
+  assert.strictEqual(neonPoolCfg.max, 5);
+  assert.strictEqual(neonPoolCfg.connectionTimeoutMillis, 20000);
+  assert.strictEqual(neonPoolCfg.allowExitOnIdle, true);
+
+  // 2. Verify transient Neon wake error retry recovers transparently without masking real SQL errors
+  assert.strictEqual(isTransientPgError({ code: '57P01', message: 'terminating connection due to administrator command' }), true);
+  assert.strictEqual(isTransientPgError({ code: '23505', message: 'duplicate key value violates unique constraint' }), false);
+
+  let attempts = 0;
+  const fakePool = {
+    async query() {
+      attempts += 1;
+      if (attempts === 1) {
+        const err = new Error('Connection terminated unexpectedly');
+        err.code = '57P01';
+        throw err;
+      }
+      return { rows: [{ ok: 1 }], rowCount: 1 };
+    },
+  };
+  const retryRunner = wrapRunner(fakePool, false, true);
+  const res = await retryRunner.queryOne('SELECT 1 AS ok');
+  assert.strictEqual(res.ok, 1);
+  assert.strictEqual(attempts, 2);
+
+  // 3. Simulate Railway PG -> Neon PG migration end-to-end
+  const railwaySim = await createDatabase({ pglite: new PGlite() });
+  const neonSim = await createDatabase({ pglite: new PGlite() });
+  const now = new Date().toISOString();
+
+  const uid = await railwaySim.insertReturningId(
+    `INSERT INTO users (username, full_name, password_hash, email, role, is_active, must_change_password, created_at, updated_at)
+     VALUES ('01', 'Rahul', 'hash_rahul_pg', 'rahul@co.com', 'Admin', ?, ?, ?, ?)`,
+    [true, false, now, now]
+  );
+  await railwaySim.execute(
+    `INSERT INTO user_preferences (user_id, theme_preference, dashboard_preferences, other_user_settings, created_at, updated_at)
+     VALUES (?, 'light-beige', '{"tab":"checklist"}', '{}', ?, ?)`,
+    [uid, now, now]
+  );
+  await railwaySim.execute(
+    `INSERT INTO user_saved_data (user_id, module_name, data_title, saved_content, created_at, updated_at)
+     VALUES (?, 'checklist', 'default', '{"tasks":[{"title":"Neon Ready"}]}', ?, ?)`,
+    [uid, now, now]
+  );
+  await createBackupSnapshot(railwaySim, { backupType: 'scheduled', createdBy: 'scheduler' });
+
+  const mig = await migratePostgresToPostgres(railwaySim, neonSim);
+  assert.strictEqual(mig.users, 1);
+  assert.strictEqual(mig.user_preferences, 1);
+  assert.strictEqual(mig.user_saved_data, 1);
+  assert.strictEqual(mig.backup_snapshots_migrated, 1);
+
+  // Verify sequence sync on target Neon DB
+  const nextId = await neonSim.insertReturningId(
+    `INSERT INTO users (username, full_name, password_hash, role, is_active, must_change_password, created_at, updated_at)
+     VALUES ('emp_neon', 'New Employee', 'hash_emp', 'User', ?, ?, ?, ?)`,
+    [true, false, now, now]
+  );
+  assert(nextId > uid);
+
+  await railwaySim.close();
+  await neonSim.close();
+}
+
 (async () => {
   await runCoreSuite({ dbPath: ':memory:', forceSqlite: true }, 'sqlite');
   await runCoreSuite({ pglite: new PGlite() }, 'postgres');
   await testInitialAdminAndFirstLoginChange({ dbPath: ':memory:', forceSqlite: true });
   await testInitialAdminAndFirstLoginChange({ pglite: new PGlite() });
   await testSqliteToPostgresMigrationAndBackupRestore();
+  await testNeonCompatibilityAndPgToPgMigration();
   console.log('ALL_MULTIUSER_PG_MIGRATION_BACKUP_TESTS_PASSED');
 })();

@@ -7,6 +7,30 @@ const { Pool } = require('pg');
 
 const PG_MIGRATIONS_DIR = path.join(__dirname, '..', 'migrations', 'pg');
 
+const TRANSIENT_PG_CODES = new Set([
+  '57P01', // admin_shutdown (Neon compute scaled to zero)
+  '57P02', // crash_shutdown
+  '57P03', // cannot_connect_now
+  '08000', // connection_exception
+  '08003', // connection_does_not_exist
+  '08006', // connection_failure
+  'ECONNRESET',
+  'ETIMEDOUT',
+  'EPIPE',
+]);
+
+function isTransientPgError(err) {
+  if (!err) return false;
+  if (TRANSIENT_PG_CODES.has(err.code)) return true;
+  const msg = String(err.message || '');
+  return (
+    msg.includes('Connection terminated') ||
+    msg.includes('connection timeout') ||
+    msg.includes('Client has encountered a connection error') ||
+    msg.includes('terminating connection due to administrator command')
+  );
+}
+
 function convertPlaceholders(sql) {
   let idx = 0;
   let inSingle = false;
@@ -45,8 +69,9 @@ function shouldUseSsl(connectionString) {
     const host = (parsed.hostname || '').toLowerCase();
     const sslMode = (parsed.searchParams.get('sslmode') || '').toLowerCase();
     if (sslMode === 'disable') return false;
-    if (sslMode === 'require' || sslMode === 'verify-full' || sslMode === 'no-verify') return true;
-    // Railway internal private networking & local hosts do not use TLS
+    if (sslMode === 'require' || sslMode === 'verify-full' || sslMode === 'verify-ca' || sslMode === 'no-verify') {
+      return true;
+    }
     if (host === 'localhost' || host === '127.0.0.1' || host.endsWith('.railway.internal')) {
       return false;
     }
@@ -56,10 +81,56 @@ function shouldUseSsl(connectionString) {
   }
 }
 
-function wrapRunner(clientOrPool, isPglite = false) {
+function buildPoolConfig(connectionString) {
+  const useSsl = shouldUseSsl(connectionString);
+  let parsedUrl = null;
+  let cleanConnectionString = connectionString;
+  let hostname = '';
+
+  try {
+    parsedUrl = new URL(connectionString);
+    hostname = (parsedUrl.hostname || '').toLowerCase();
+    // Strip sslmode / channel_binding so explicit `ssl` options control TLS without pg v8 deprecation warnings
+    const clean = new URL(connectionString);
+    clean.searchParams.delete('sslmode');
+    clean.searchParams.delete('uselibpqcompat');
+    cleanConnectionString = clean.toString();
+  } catch (_) {
+    cleanConnectionString = connectionString;
+  }
+
+  let sslConfig = false;
+  if (useSsl) {
+    // Neon public endpoints serve CA-trusted certificates (verify-full safe); override via DB_SSL_REJECT_UNAUTHORIZED
+    const defaultVerify = hostname.endsWith('.neon.tech');
+    const rejectUnauthorized = process.env.DB_SSL_REJECT_UNAUTHORIZED !== undefined
+      ? process.env.DB_SSL_REJECT_UNAUTHORIZED === 'true'
+      : defaultVerify;
+    sslConfig = { rejectUnauthorized };
+  }
+
+  return {
+    connectionString: cleanConnectionString,
+    max: Number(process.env.PG_POOL_MAX) || 5,
+    idleTimeoutMillis: Number(process.env.PG_IDLE_TIMEOUT_MS) || 20000,
+    connectionTimeoutMillis: Number(process.env.PG_CONNECT_TIMEOUT_MS) || 20000,
+    allowExitOnIdle: true,
+    ssl: sslConfig,
+  };
+}
+
+function wrapRunner(clientOrPool, isPglite = false, allowRetry = true) {
   async function rawQuery(sql, params = []) {
     const pgSql = convertPlaceholders(sql);
-    return clientOrPool.query(pgSql, params);
+    try {
+      return await clientOrPool.query(pgSql, params);
+    } catch (err) {
+      // Retry once transparently if Neon free compute scaled to zero and severed an idle socket
+      if (allowRetry && !isPglite && isTransientPgError(err)) {
+        return clientOrPool.query(pgSql, params);
+      }
+      throw err;
+    }
   }
 
   return {
@@ -105,16 +176,7 @@ function createPostgresAdapter(options = {}) {
     if (!connectionString) {
       throw new Error('DATABASE_URL is required for PostgreSQL driver.');
     }
-    const useSsl = shouldUseSsl(connectionString);
-    pool = new Pool({
-      connectionString,
-      max: Number(process.env.PG_POOL_MAX) || 10,
-      idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 10000,
-      ssl: useSsl
-        ? { rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED === 'true' }
-        : false,
-    });
+    pool = new Pool(buildPoolConfig(connectionString));
 
     pool.on('error', (err) => {
       console.error(JSON.stringify({
@@ -126,12 +188,12 @@ function createPostgresAdapter(options = {}) {
     });
   }
 
-  const base = wrapRunner(pool, isPglite);
+  const base = wrapRunner(pool, isPglite, true);
 
   async function withTransaction(fn) {
     if (isPglite) {
       if (typeof pool.transaction === 'function') {
-        return pool.transaction(async (txClient) => fn(wrapRunner(txClient, true)));
+        return pool.transaction(async (txClient) => fn(wrapRunner(txClient, true, false)));
       }
       await base.exec('BEGIN');
       try {
@@ -145,7 +207,7 @@ function createPostgresAdapter(options = {}) {
     }
 
     const client = await pool.connect();
-    const txRunner = wrapRunner(client, false);
+    const txRunner = wrapRunner(client, false, false);
     try {
       await client.query('BEGIN');
       const result = await fn(txRunner);
@@ -255,4 +317,7 @@ module.exports = {
   createPostgresAdapter,
   convertPlaceholders,
   shouldUseSsl,
+  buildPoolConfig,
+  isTransientPgError,
+  wrapRunner,
 };

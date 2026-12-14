@@ -8,12 +8,14 @@
   },
   "scripts": {
     "start": "node server.js",
+    "start:prod": "node server/scripts/db-migrate.js && node server.js",
     "test": "node verify_multiuser_auth.js",
     "create-admin": "node server/cli-create-admin.js",
     "init-admin": "node server/cli-init-admin.js",
     "reset-admin": "node server/cli-reset-admin.js",
     "db:migrate": "node server/scripts/db-migrate.js",
     "db:migrate-from-sqlite": "node server/scripts/migrate-sqlite-to-pg.js",
+    "db:migrate-pg-to-pg": "node server/scripts/migrate-pg-to-pg.js",
     "backup:run": "node server/scripts/backup-run.js",
     "backup:restore": "node server/scripts/backup-restore.js"
   },

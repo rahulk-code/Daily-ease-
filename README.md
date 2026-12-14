@@ -177,3 +177,38 @@ When `DATABASE_URL` is configured, the backend connects to **Managed PostgreSQL*
 - Review active users in **Admin Dashboard** (deactivate departed employees).
 - Review Railway database storage & memory metrics and deployment logs.
 - Rotate `SESSION_SECRET` periodically if needed (logs users out cleanly for re-authentication).
+
+---
+
+### Zero-Cost Hosting Architecture (Render Free + Neon Free PostgreSQL)
+Configured via `render.yaml` and `.node-version` (`24`):
+- **Application Hosting:** Render Free Web Service (`runtime: node`, `plan: free`, `buildCommand: npm ci --omit=dev`, `startCommand: npm run start:prod`, `healthCheckPath: /healthz`).
+- **Database:** Neon Free Managed PostgreSQL (`DATABASE_URL` with TLS/SNI enabled, `rejectUnauthorized: true` on `*.neon.tech`, `pg` pool tuned for scale-to-zero cold starts with 20s connect timeout + transparent single retry on idle compute wake errors).
+
+#### Cold-Start Implications (Free Tier)
+- **Render Free Web Service** spins down after ~15 minutes with no incoming requests. The next request triggers a container wake (~15–35 seconds).
+- **Neon Free PostgreSQL** scales compute to zero after ~5 minutes of inactivity (~1–3 seconds to wake).
+- User login sessions (`sessions` table) and saved data persist in Neon PostgreSQL across both Render sleeps and restarts. No artificial keep-alive traffic is used.
+
+#### Migrating from Railway PostgreSQL to Neon (Zero Downtime / Rollback Safe)
+1. Keep the existing Railway deployment running untouched as a rollback option.
+2. Create a free Neon project & copy its connection string (`DATABASE_URL`).
+3. Migrate data without modifying Railway:
+   - **Option A (CLI PG-to-PG):**
+     ```bash
+     SOURCE_DATABASE_URL="<Railway Public PG URL>" TARGET_DATABASE_URL="<Neon PG URL>" npm run db:migrate-pg-to-pg
+     ```
+   - **Option B (UI Snapshot Restore):** Export a JSON snapshot in Admin Dashboard (`GET /api/admin/backups/:id/download`) and restore it on the Render Admin Dashboard (**Restore Snapshot JSON**).
+4. Set `DATABASE_URL` and deploy via `render.yaml` Blueprint on Render.
+
+#### External Backups & Restoration on Free Tier
+- Neither Render Free nor Neon Free includes long-term automated daily snapshots.
+- Configure **GitHub Actions Off-Platform Backups** (`.github/workflows/nightly-backup.yml`) by setting repository variable `ENABLE_GITHUB_PG_BACKUP=true` and secret `DATABASE_URL` (use Neon's direct/non-pooled URL) to generate daily `pg_dump` custom files + SHA-256 JSON snapshots retained for 30 days.
+- Restore a `pg_dump` backup cleanly:
+  ```bash
+  pg_restore --clean --if-exists --no-owner --no-acl --dbname="$DATABASE_URL" ops_pg_backup_TIMESTAMP.dump
+  ```
+- Or restore a checksummed JSON snapshot:
+  ```bash
+  DATABASE_URL="<Neon PG URL>" npm run backup:restore -- path/to/ops_snapshot.json --confirm-overwrite
+  ```
