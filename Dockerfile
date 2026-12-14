@@ -1,7 +1,7 @@
 FROM node:24-alpine
 
-# Include postgresql16-client so pg_dump / psql maintenance scripts are available if needed
-RUN apk add --no-cache postgresql16-client
+# Include postgresql-client so pg_dump / psql maintenance scripts are available if needed
+RUN apk add --no-cache postgresql-client
 
 WORKDIR /app
 
