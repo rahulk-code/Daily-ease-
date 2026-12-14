@@ -1097,7 +1097,13 @@
           <div class="card admin-users-card">
             <div class="admin-users-header">
               <h3 class="card-subtitle">Automated Database Backups</h3>
-              <span class="admin-user-count" id="admin-backup-count">Loading...</span>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="admin-user-count" id="admin-backup-count">Loading...</span>
+                <label class="btn btn-secondary btn-xs" style="cursor:pointer;">
+                  Restore Snapshot JSON
+                  <input type="file" id="admin-restore-file-input" accept=".json,application/json" hidden />
+                </label>
+              </div>
             </div>
             <div class="weekly-table-wrap">
               <table class="weekly-table admin-table" aria-label="Database backup snapshots">
@@ -1204,6 +1210,31 @@
     </div>
   </div>
 
+  <!-- Admin: Restore Backup Modal -->
+  <div class="app-modal-backdrop" id="admin-restore-modal" hidden>
+    <div class="app-modal-card" role="dialog" aria-modal="true" aria-labelledby="admin-restore-title">
+      <div class="app-modal-head">
+        <h3 id="admin-restore-title">Restore Database Snapshot</h3>
+        <button type="button" class="app-modal-close" data-close-modal="admin-restore-modal" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-notice">
+        File: <strong id="admin-restore-filename">snapshot.json</strong>
+        (<span id="admin-restore-summary">0 users</span>)
+      </p>
+      <p style="font-size:0.88rem;margin-bottom:14px;">
+        Restoring verifies the SHA-256 checksum and replaces existing users, preferences, and saved data with this snapshot. Active sessions will be reset.
+      </p>
+      <label class="checkbox-label" style="margin-bottom:16px;">
+        <input type="checkbox" id="admin-restore-confirm-check" />
+        <span>I confirm replacing current database records with this verified snapshot</span>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-close-modal="admin-restore-modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="admin-confirm-restore-btn">Restore Database</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Global Toast Notification -->
   <div class="toast" id="app-toast" role="status" aria-live="polite" hidden>
     <span class="toast-icon" aria-hidden="true">
@@ -1222,8 +1253,8 @@
   <script defer src="js/email.js?v=20261211f"></script>
   <script defer src="js/formatter.js?v=20261211f"></script>
   <script defer src="js/checklist.js?v=20261211f"></script>
-  <script defer src="js/admin.js?v=20261214c"></script>
-  <script defer src="js/app.js?v=20261214c"></script>
+  <script defer src="js/admin.js?v=20261214d"></script>
+  <script defer src="js/app.js?v=20261214d"></script>
 </body>
 
 </html>

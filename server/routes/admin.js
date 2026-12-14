@@ -3,7 +3,7 @@
 const express = require('express');
 const { asyncHandler } = require('../utils/async-handler');
 const { hashPassword, sanitizeUser } = require('../auth');
-const { createBackupSnapshot, listBackups, getBackupById } = require('../backups');
+const { createBackupSnapshot, restoreBackupSnapshot, listBackups, getBackupById } = require('../backups');
 
 function createAdminRouter(db, dbPath, requireAuth, requireAdmin, requirePasswordChanged) {
   const router = express.Router();
@@ -183,6 +183,20 @@ function createAdminRouter(db, dbPath, requireAuth, requireAdmin, requirePasswor
     res.setHeader('Content-Type', 'application/json');
     res.setHeader('Content-Disposition', `attachment; filename="${item.filename}"`);
     res.send(JSON.stringify({ checksum: item.checksum, snapshot: item.snapshot }, null, 2));
+  }));
+
+  router.post('/backups/restore', asyncHandler(async (req, res) => {
+    const backup = req.body && req.body.backup;
+    const confirmOverwrite = Boolean(req.body && req.body.confirmOverwrite);
+    if (!backup || typeof backup !== 'object') {
+      return res.status(400).json({ error: 'Missing JSON backup payload.' });
+    }
+    try {
+      const result = await restoreBackupSnapshot(db, backup, { confirmOverwrite });
+      res.json({ ok: true, ...result });
+    } catch (err) {
+      res.status(400).json({ error: err.message });
+    }
   }));
 
   return router;

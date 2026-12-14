@@ -210,13 +210,26 @@ async function runCoreSuite(appOptions, expectedDriver) {
     });
     assert.strictEqual(res.status, 200);
 
-    // Backup endpoint + listing
+    // Backup endpoint + listing + download + HTTP restore
     res = await request(server, 'POST', '/api/admin/backup', {}, { Cookie: adminCookie, 'X-CSRF-Token': adminCsrf });
     assert.strictEqual(res.status, 200);
     assert(res.json.checksum);
+    const snapId = res.json.id;
     res = await request(server, 'GET', '/api/admin/backups', null, { Cookie: adminCookie });
     assert.strictEqual(res.status, 200);
     assert(res.json.backups.length >= 1);
+    res = await request(server, 'GET', `/api/admin/backups/${snapId}/download`, null, { Cookie: adminCookie });
+    assert.strictEqual(res.status, 200);
+    const dlJson = JSON.parse(res.body);
+    res = await request(
+      server,
+      'POST',
+      '/api/admin/backups/restore',
+      { backup: dlJson, confirmOverwrite: true },
+      { Cookie: adminCookie, 'X-CSRF-Token': adminCsrf }
+    );
+    assert.strictEqual(res.status, 200);
+    assert(res.json.restoredCounts.users >= 3);
   } finally {
     server.close();
     await db.close();

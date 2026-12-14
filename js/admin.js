@@ -5,6 +5,7 @@
 
   let pendingResetUser = null;
   let pendingDeleteUser = null;
+  let pendingRestorePayload = null;
 
   function notify(msg) {
     if (DailyToolkit.Utils && typeof DailyToolkit.Utils.showToast === 'function') {
@@ -164,6 +165,8 @@
     const createForm = document.getElementById('admin-create-user-form');
     const createBtn = document.getElementById('admin-create-submit-btn');
     const backupBtn = document.getElementById('admin-backup-btn');
+    const restoreFileInput = document.getElementById('admin-restore-file-input');
+    const confirmRestoreBtn = document.getElementById('admin-confirm-restore-btn');
     const resetForm = document.getElementById('admin-reset-pw-form');
     const confirmDeleteBtn = document.getElementById('admin-confirm-delete-btn');
 
@@ -262,6 +265,59 @@
       const data = await res.json().catch(() => ({}));
       notify(res.ok ? `Backup saved: ${data.filename || 'ok'}` : (data.error || 'Backup failed'));
       if (res.ok) loadBackups();
+    });
+
+    restoreFileInput?.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const snap = parsed.snapshot || parsed;
+        if (!snap || !snap.data || !Array.isArray(snap.data.users)) {
+          throw new Error('Invalid backup JSON format.');
+        }
+        pendingRestorePayload = parsed;
+        const usersLen = snap.data.users.length;
+        const dataLen = (snap.data.user_saved_data || []).length;
+        document.getElementById('admin-restore-filename').textContent = file.name;
+        document.getElementById('admin-restore-summary').textContent = `${usersLen} users, ${dataLen} workspace items`;
+        document.getElementById('admin-restore-confirm-check').checked = false;
+        document.getElementById('admin-restore-modal').hidden = false;
+      } catch (err) {
+        notify(err?.message || 'Invalid backup file');
+      } finally {
+        restoreFileInput.value = '';
+      }
+    });
+
+    confirmRestoreBtn?.addEventListener('click', async () => {
+      if (!pendingRestorePayload) return;
+      const checked = Boolean(document.getElementById('admin-restore-confirm-check')?.checked);
+      if (!checked) {
+        notify('Please confirm database replacement before restoring.');
+        return;
+      }
+      confirmRestoreBtn.disabled = true;
+      confirmRestoreBtn.textContent = 'Restoring...';
+      try {
+        const res = await Auth.apiFetch('/api/admin/backups/restore', {
+          method: 'POST',
+          body: JSON.stringify({ backup: pendingRestorePayload, confirmOverwrite: true }),
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          notify(d.error || 'Restore failed');
+          return;
+        }
+        document.getElementById('admin-restore-modal').hidden = true;
+        pendingRestorePayload = null;
+        notify(`Restored ${d.restoredCounts?.users || 0} users. Signing out to refresh session...`);
+        setTimeout(() => Auth.logout(), 1200);
+      } finally {
+        confirmRestoreBtn.disabled = false;
+        confirmRestoreBtn.textContent = 'Restore Database';
+      }
     });
 
     if (!user.mustChangePassword) {
