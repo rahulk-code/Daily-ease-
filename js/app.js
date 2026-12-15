@@ -119,6 +119,8 @@
 
   function initAccountMenu(user, navApi) {
     if (!user) return;
+    var menuWrap = document.getElementById('account-menu-wrap');
+    if (menuWrap) menuWrap.hidden = false;
     var greetingEl = document.getElementById('live-greeting');
     var avatarEl = document.getElementById('account-avatar');
     var nameEl = document.getElementById('account-name');
@@ -249,13 +251,16 @@
   document.addEventListener('DOMContentLoaded', async function () {
     var user = null;
     if (root.DailyToolkit && root.DailyToolkit.AuthClient) {
-      user = await root.DailyToolkit.AuthClient.init();
-      if (!user) return;
+      var authState = await root.DailyToolkit.AuthClient.init();
+      if (!authState) return;
+      user = authState.loginHidden ? null : authState;
     }
 
     var navApi = initNavigation();
     initLiveWorkspaceBar();
-    initAccountMenu(user, navApi);
+    if (user) {
+      initAccountMenu(user, navApi);
+    }
 
     if (root.DailyToolkit) {
       if (root.DailyToolkit.Percentage) root.DailyToolkit.Percentage.init();

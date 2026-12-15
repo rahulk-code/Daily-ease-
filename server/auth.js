@@ -10,6 +10,14 @@ const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_MINUTES = 15;
 const SESSION_HOURS_DEFAULT = 12;
 const SESSION_DAYS_REMEMBER = 30;
+// Temporarily hide the login gate while requested by owner; set SHOW_LOGIN_PAGE=true (or flip to false) to restore.
+const DEFAULT_LOGIN_HIDDEN = true;
+
+function isLoginHidden() {
+  if (process.env.SHOW_LOGIN_PAGE === 'true') return false;
+  if (process.env.SHOW_LOGIN_PAGE === 'false') return true;
+  return DEFAULT_LOGIN_HIDDEN;
+}
 
 let ephemeralDevSecret = null;
 
@@ -237,6 +245,7 @@ function createAuthMiddleware(db) {
 
 module.exports = {
   SESSION_COOKIE_NAME,
+  isLoginHidden,
   getSessionSecret,
   hashPassword,
   verifyPassword,

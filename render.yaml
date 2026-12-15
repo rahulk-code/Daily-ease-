@@ -13,6 +13,8 @@ services:
         value: production
       - key: COOKIE_SECURE
         value: "true"
+      - key: SHOW_LOGIN_PAGE
+        value: "false"
       - key: SESSION_SECRET
         generateValue: true
       - key: DATABASE_URL

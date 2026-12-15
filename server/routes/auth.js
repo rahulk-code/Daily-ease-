@@ -3,10 +3,12 @@
 const express = require('express');
 const { asyncHandler, parseJsonCol } = require('../utils/async-handler');
 const {
+  isLoginHidden,
   hashPassword,
   verifyPassword,
   sanitizeUser,
   createSession,
+  getSessionFromRequest,
   setSessionCookie,
   clearSessionCookie,
   checkRateLimit,
@@ -14,12 +16,13 @@ const {
   clearFailedAttempts,
 } = require('../auth');
 
-function createAuthRouter(db, requireAuth) {
+function createAuthRouter(db, requireAuth, hideLoginOption) {
   const router = express.Router();
+  const isHidden = () => (hideLoginOption !== undefined ? Boolean(hideLoginOption) : isLoginHidden());
 
   router.get('/setup-status', asyncHandler(async (req, res) => {
     const row = await db.queryOne('SELECT COUNT(*) AS cnt FROM users');
-    res.json({ needsBootstrap: Number(row.cnt) === 0 });
+    res.json({ needsBootstrap: Number(row.cnt) === 0, loginHidden: isHidden() });
   }));
 
   router.post('/bootstrap-admin', asyncHandler(async (req, res) => {
@@ -126,14 +129,28 @@ function createAuthRouter(db, requireAuth) {
     res.json({ ok: true });
   }));
 
-  router.get('/me', requireAuth, asyncHandler(async (req, res) => {
+  router.get('/me', asyncHandler(async (req, res) => {
+    const session = await getSessionFromRequest(db, req);
+    if (!session) {
+      if (isHidden()) {
+        return res.json({
+          user: null,
+          csrfToken: null,
+          loginHidden: true,
+          preferences: null,
+        });
+      }
+      return res.status(401).json({ error: 'Authentication required' });
+    }
+
     const prefs = await db.queryOne(
       'SELECT theme_preference, dashboard_preferences, other_user_settings FROM user_preferences WHERE user_id = ?',
-      [req.user.id]
+      [session.user.id]
     );
     res.json({
-      user: req.user,
-      csrfToken: req.auth.csrfToken,
+      user: session.user,
+      csrfToken: session.csrfToken,
+      loginHidden: isHidden(),
       preferences: prefs
         ? {
             themePreference: prefs.theme_preference,

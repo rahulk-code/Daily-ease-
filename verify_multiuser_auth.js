@@ -464,11 +464,43 @@ async function testNeonCompatibilityAndPgToPgMigration() {
   await neonSim.close();
 }
 
+async function testHiddenLoginMode() {
+  const { app, db } = await createApp({ dbPath: ':memory:', forceSqlite: true });
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+  try {
+    let res = await request(server, 'GET', '/');
+    assert.strictEqual(res.status, 200);
+    assert(res.body.includes('Daily Work Toolkit'));
+
+    res = await request(server, 'GET', '/login.html');
+    assert.strictEqual(res.status, 302);
+    assert.strictEqual(res.headers.location, '/');
+
+    res = await request(server, 'GET', '/api/auth/setup-status');
+    assert.strictEqual(res.status, 200);
+    assert.strictEqual(res.json.loginHidden, true);
+
+    res = await request(server, 'GET', '/api/auth/me');
+    assert.strictEqual(res.status, 200);
+    assert.strictEqual(res.json.loginHidden, true);
+    assert.strictEqual(res.json.user, null);
+
+    // Admin endpoints remain strictly protected even while login UI is hidden
+    res = await request(server, 'GET', '/api/admin/users');
+    assert.strictEqual(res.status, 401);
+  } finally {
+    server.close();
+    await db.close();
+  }
+}
+
 (async () => {
-  await runCoreSuite({ dbPath: ':memory:', forceSqlite: true }, 'sqlite');
-  await runCoreSuite({ pglite: new PGlite() }, 'postgres');
-  await testInitialAdminAndFirstLoginChange({ dbPath: ':memory:', forceSqlite: true });
-  await testInitialAdminAndFirstLoginChange({ pglite: new PGlite() });
+  await testHiddenLoginMode();
+  await runCoreSuite({ dbPath: ':memory:', forceSqlite: true, loginHidden: false }, 'sqlite');
+  await runCoreSuite({ pglite: new PGlite(), loginHidden: false }, 'postgres');
+  await testInitialAdminAndFirstLoginChange({ dbPath: ':memory:', forceSqlite: true, loginHidden: false });
+  await testInitialAdminAndFirstLoginChange({ pglite: new PGlite(), loginHidden: false });
   await testSqliteToPostgresMigrationAndBackupRestore();
   await testNeonCompatibilityAndPgToPgMigration();
   console.log('ALL_MULTIUSER_PG_MIGRATION_BACKUP_TESTS_PASSED');

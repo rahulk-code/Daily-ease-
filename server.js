@@ -9,7 +9,7 @@ const cookieParser = require('cookie-parser');
 const logger = require('./server/logger');
 const { createDatabase } = require('./server/db');
 const { asyncHandler } = require('./server/utils/async-handler');
-const { createAuthMiddleware, getSessionFromRequest, getSessionSecret } = require('./server/auth');
+const { createAuthMiddleware, getSessionFromRequest, getSessionSecret, isLoginHidden } = require('./server/auth');
 const createAuthRouter = require('./server/routes/auth');
 const createDataRouter = require('./server/routes/data');
 const createAdminRouter = require('./server/routes/admin');
@@ -28,6 +28,7 @@ async function createApp(options) {
   });
 
   const { requireAuth, requireAdmin, requirePasswordChanged } = createAuthMiddleware(db);
+  const hideLogin = opts.loginHidden !== undefined ? Boolean(opts.loginHidden) : isLoginHidden();
 
   const app = express();
   app.disable('x-powered-by');
@@ -69,7 +70,7 @@ async function createApp(options) {
   });
 
   // API Routes
-  app.use('/api/auth', createAuthRouter(db, requireAuth));
+  app.use('/api/auth', createAuthRouter(db, requireAuth, hideLogin));
   app.use('/api', createDataRouter(db, requireAuth, requirePasswordChanged));
   app.use('/api/admin', createAdminRouter(db, db.dbPath, requireAuth, requireAdmin, requirePasswordChanged));
 
@@ -77,8 +78,11 @@ async function createApp(options) {
     res.status(404).json({ error: 'API endpoint not found' });
   });
 
-  // Protect main toolkit entry points server-side
+  // Protect main toolkit entry points server-side unless login gate is temporarily hidden
   app.get(['/', '/index.html'], asyncHandler(async (req, res) => {
+    if (hideLogin) {
+      return res.sendFile(path.join(__dirname, 'index.html'));
+    }
     const session = await getSessionFromRequest(db, req);
     if (!session) {
       return res.redirect('/login.html');
@@ -87,6 +91,9 @@ async function createApp(options) {
   }));
 
   app.get('/login.html', asyncHandler(async (req, res) => {
+    if (hideLogin) {
+      return res.redirect('/');
+    }
     const session = await getSessionFromRequest(db, req);
     if (session) {
       return res.redirect('/');

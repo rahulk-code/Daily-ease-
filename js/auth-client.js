@@ -6,6 +6,7 @@
   let currentUser = null;
   let csrfToken = null;
   let userPreferences = {};
+  let loginHidden = false;
   let initPromise = null;
 
   async function apiFetch(url, options = {}) {
@@ -58,6 +59,11 @@
   async function init() {
     if (initPromise) return initPromise;
     initPromise = (async () => {
+      if (global.location && global.location.protocol === 'file:') {
+        loginHidden = true;
+        currentUser = null;
+        return { loginHidden: true };
+      }
       try {
         const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
         if (!res.ok) {
@@ -65,6 +71,13 @@
           return null;
         }
         const data = await res.json();
+        loginHidden = Boolean(data.loginHidden);
+        if (loginHidden && !data.user) {
+          currentUser = null;
+          csrfToken = null;
+          userPreferences = {};
+          return { loginHidden: true };
+        }
         currentUser = data.user;
         csrfToken = data.csrfToken;
         userPreferences = data.preferences || {};
@@ -76,6 +89,10 @@
       }
     })();
     return initPromise;
+  }
+
+  function isLoginHidden() {
+    return loginHidden;
   }
 
   function getUser() {
@@ -136,6 +153,7 @@
 
   DailyToolkit.AuthClient = {
     init,
+    isLoginHidden,
     getUser,
     getPreferences,
     getUserStorageKey,
